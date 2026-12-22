@@ -4,100 +4,243 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Khong gui Referer khi goi Google Translate TTS: dich vu nay doi khi
-     chan/loi request neu thay Referer la 1 domain la. Mo file truc tiep
-     (file://) thi trinh duyet von khong gui Referer nen luon phat duoc;
-     khi host tren web thi can khai bao rieng dong nay. -->
+     chan/loi request neu thay Referer la 1 domain la (vd anhhd.github.io).
+     Mo file truc tiep (file://) thi trinh duyet von khong gui Referer nen
+     luon phat duoc; khi host tren web thi can khai bao rieng dong nay. -->
 <meta name="referrer" content="no-referrer">
-<title>Luyện đọc câu viết tắt</title>
+<title>Danh ngôn</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232163ab'/%3E%3Cpath d='M7 11l4 10 4-10M17 11h9M21.500 11v10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
+  /* Moi cot 1 mau: cau viet tat = cam (--tat), cau goc = xanh (--goc). */
   :root,
   html[data-theme="dark"] {
-    --bg: #0f1115;
-    --panel: #171a21;
-    --border: #262b36;
-    --text: #e6e8ec;
-    --muted: #8b92a3;
-    --accent: #3a86ff;
+    color-scheme: dark;
+    --bg: #15253f;
+    --panel: #1f3454;
+    --panel-goc: #1c3e65;
+    --border: #37527c;
+    --border-goc: #3d6592;
+    --text: #f0f5fc;
+    --muted: #afc1da;
+    --accent: #70c3f9;
+    --on-accent: #06203a;
+    --accent-soft: #234a76;
+    --tat: #ffb68a;
+    --goc: #8ad4ff;
+    --no: #ff9a9f;
+    --on-no: #2e070b;
+    --gold: #ffd166;
+    --shadow: 0 1px 3px rgba(4,12,28,0.28);
+    --shadow-up: 0 8px 22px rgba(4,12,28,0.36);
+    --hero: linear-gradient(115deg, #1b4886, #2163ab 65%, #2b86c9);
+    --hero-ink: #1b4886;
+    --brand: #2163ab;
   }
   html[data-theme="light"] {
-    --bg: #f4f5f8;
+    color-scheme: light;
+    --bg: #edf3fa;
     --panel: #ffffff;
-    --border: #dfe2e9;
-    --text: #1b1e24;
-    --muted: #6b7280;
-    --accent: #2f6fed;
+    --panel-goc: #e2effc;
+    --border: #d2deec;
+    --border-goc: #b7d2ee;
+    --text: #14233b;
+    --muted: #4f617b;
+    --accent: #1b62ad;
+    --on-accent: #ffffff;
+    --accent-soft: #d2e5f8;
+    --tat: #b8431a;
+    --goc: #17579b;
+    --no: #cf3b4a;
+    --on-no: #ffffff;
+    --gold: #946000;
+    --shadow: 0 1px 3px rgba(20,45,90,0.10);
+    --shadow-up: 0 8px 22px rgba(20,45,90,0.16);
+    --hero: linear-gradient(115deg, #1b4886, #2163ab 65%, #2b86c9);
+    --hero-ink: #1b4886;
+    --brand: #2163ab;
   }
   * { box-sizing: border-box; }
+  ::placeholder { color: var(--muted); opacity: 1; }
   html {
     scroll-behavior: auto;
     overflow-anchor: none;
   }
   body {
     margin: 0;
-    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+      "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
     background: var(--bg);
     color: var(--text);
     padding: 24px 16px 60px;
     overflow-anchor: none;
     transition: background 0.2s ease, color 0.2s ease;
   }
-  .theme-toggle {
-    position: fixed;
-    top: 14px;
-    right: 14px;
-    z-index: 1000;
-    border-radius: 999px;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    line-height: 1;
+  /* Thanh co dinh tren cung: menu, tim kiem, nhom nut hien thi. */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: -24px -16px 20px;
+    padding: 8px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar button {
+    flex-shrink: 0;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--muted);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
   }
-  .theme-toggle svg {
-    width: 19px;
-    height: 19px;
+  .topbar button svg {
+    width: 20px;
+    height: 20px;
     stroke: currentColor;
     fill: none;
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .font-size-controls {
-    position: fixed;
-    top: 62px;
-    right: 14px;
-    z-index: 1000;
-    display: flex;
-    gap: 6px;
+  .topbar input {
+    flex: 1;
+    min-width: 0;
+    max-width: 520px;
+    height: 44px;
+    margin: 0 auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0 16px;
+    border-radius: 12px;
+    /* Duoi 16px thi Safari tren iPhone tu phong to trang khi bam vao o. */
+    font-size: max(16px, 1rem);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c9188' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 13px center;
+    background-size: 18px;
+    padding-left: 40px;
   }
-  .font-size-controls button {
-    border-radius: 999px;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    line-height: 1;
-    display: flex;
+  .topbar input:focus { outline: none; border-color: var(--accent); }
+  .view-tools { display: flex; gap: 8px; }
+  .topbar #viewToolsBtn { display: none; font-weight: 700; }
+  /* ---- Heading ---- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    max-width: 1200px;
+    margin: 0 auto 22px;
+    padding: 34px 38px;
+    border-radius: 24px;
+    color: #fff;
+    background: var(--hero);
+    box-shadow: var(--shadow-up);
+  }
+  .hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-text { position: relative; max-width: 58%; }
+  .hero-sub { margin: 0 0 18px; color: rgba(255,255,255,0.88); font-size: 1rem; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 22px; padding: 0; list-style: none; font-size: 0.92rem; }
+  .hero-stats li { display: flex; align-items: center; gap: 7px; }
+  .hero-stats b { font-variant-numeric: tabular-nums; }
+  .icon {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 48px;
+    padding: 10px 22px;
+    border-color: #fff;
+    background: #fff;
+    color: var(--hero-ink);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .hero-cta:hover { background: #ffe9a8; border-color: #ffe9a8; }
+  .hero-cta:focus-visible { outline-color: #fff; }
+  .hero-art { position: absolute; right: 44px; top: 50%; width: 290px; transform: translateY(-50%); }
+
+  /* ---- Muc luc ---- */
+  /* Tieu de + o loc dung yen khi cuon muc luc. */
+  .nav-head {
+    position: sticky;
+    top: -12px;
+    z-index: 1;
+    margin: -12px -12px 0;
+    padding: 12px 12px 0;
+    background: var(--panel);
+  }
+  .nav-filter {
+    width: 100%;
+    min-height: 40px;
+    margin-bottom: 10px;
+    padding: 6px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: max(16px, 0.9rem);
+  }
+  .nav-filter:focus { outline: none; border-color: var(--accent); }
+  .nav-none { padding: 8px; color: var(--muted); font-size: 0.86rem; }
+  .sidebar .nav-row { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+  .nav-row .nav-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .nav-row .nav-count { font-size: 0.78rem; font-weight: 400; opacity: 0.8; font-variant-numeric: tabular-nums; }
+  .nav-row .icon { width: 14px; height: 14px; opacity: 0.7; transition: transform 0.18s ease; }
+  .nav-row[aria-expanded="true"] .icon { transform: rotate(90deg); }
+  /* Thanh dau danh sach: dang xem gi (bam de mo muc luc), sap xep, loc,
+     chuyen trang. Viec chon sheet/chu de/phan chi nam o muc luc. */
+  .viewbar { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .view-title {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 8px;
+    margin-left: -8px;
+    border-color: transparent;
+    background: transparent;
+    text-align: left;
+  }
+  .view-title:disabled { opacity: 1; cursor: default; }
+  .view-name { display: flex; align-items: center; gap: 6px; font-size: 1.3rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+  .view-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 0.86rem; }
+  .view-title:disabled .icon,
+  .sidebar:not(.collapsed) ~ .main-content .view-title .icon { display: none; }
+  .view-actions, .view-arrows { display: flex; gap: 8px; }
+  .viewbar .view-actions button, .viewbar .view-arrows button {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--muted);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
-    font-weight: 700;
-    font-size: 0.86rem;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
   }
+  .viewbar .view-arrows button { padding: 0; }
+  .viewbar button[hidden], .view-arrows[hidden] { display: none; }
+  .pager { justify-content: space-between; margin-top: 18px; }
+  .pager button { max-width: 48%; }
+  .pager button:only-child, .pager #nextBtnBottom { margin-left: auto; }
+  .toolbar button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .toolbar button[hidden] { display: none; }
+
   h1 {
-    text-align: center;
-    font-size: 1.4rem;
-    margin: 0 0 6px;
-  }
-  p.subtitle {
-    text-align: center;
-    color: var(--muted);
-    margin: 0 0 20px;
-    font-size: 0.92rem;
+    font-size: 2.1rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-wrap: balance;
+    margin: 0 0 8px;
   }
   .toolbar {
     display: flex;
@@ -107,55 +250,31 @@
     margin-bottom: 12px;
     flex-wrap: wrap;
   }
-  .sidebar-toggle {
-    position: fixed;
-    top: 14px;
-    left: 14px;
-    z-index: 1000;
-    border-radius: 999px;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--muted);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
-  }
-  .sidebar-toggle svg {
-    width: 19px;
-    height: 19px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
   .layout {
     display: flex;
     align-items: flex-start;
     gap: 22px;
-    max-width: 1040px;
+    max-width: 1200px;
     margin: 0 auto;
   }
   .sidebar {
-    width: 200px;
+    width: 264px;
     flex-shrink: 0;
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 12px;
     position: sticky;
-    top: 14px;
+    top: 76px;
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
   }
   .sidebar.collapsed {
     display: none;
   }
   .sidebar h3 {
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: 0.84rem;
     color: var(--muted);
     margin: 4px 4px 8px;
   }
@@ -172,7 +291,8 @@
   .sidebar button.active {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
+    font-weight: 600;
   }
   .section-group { margin-bottom: 6px; }
   .section-group:last-child { margin-bottom: 0; }
@@ -181,109 +301,110 @@
     padding-left: 8px;
     border-left: 2px solid var(--border);
   }
-  .topic-item {
-    font-size: 0.78rem;
-    padding: 6px 10px;
-    margin-bottom: 4px;
-  }
-  .topic-item:last-child { margin-bottom: 0; }
+  .topic-item { font-size: 0.84rem; padding: 6px 10px; }
+  .sidebar .topic-item, .sidebar .part-item { margin-bottom: 2px; }
+  .sidebar .part-item { min-height: 36px; padding: 4px 10px; font-size: 0.82rem; }
+  .part-list { margin: 0 0 6px 14px; }
   .main-content {
     flex: 1;
     min-width: 0;
-  }
-  .searchbar {
-    display: flex;
-    justify-content: center;
-    position: sticky;
-    top: 0;
-    z-index: 500;
-    background: var(--bg);
-    padding: 10px 58px;
-    margin: 0 -16px 20px;
-    box-sizing: border-box;
-  }
-  .searchbar input {
-    width: 100%;
-    max-width: 420px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 9px 14px;
-    border-radius: 8px;
-    font-size: 0.92rem;
-  }
-  .searchbar input:focus {
-    outline: none;
-    border-color: var(--accent);
   }
   button, select {
     background: var(--panel);
     border: 1px solid var(--border);
     color: var(--text);
-    padding: 8px 14px;
-    border-radius: 8px;
+    padding: 8px 16px;
+    border-radius: 12px;
     cursor: pointer;
-    font-size: 0.86rem;
+    font-family: inherit;
+    font-size: 0.88rem;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
   }
   button:hover, select:hover { border-color: var(--accent); }
-  button.active { background: var(--accent); border-color: var(--accent); }
+  button:focus-visible, select:focus-visible, .item:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    outline-offset: 2px;
+  }
+  /* Nut bat/tat phu tren thanh cong cu: mau nhat hon nut chinh. */
+  .topbar .view-tools button.active, .sidebar .topic-item.active, .sidebar .part-item.active {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--goc);
+    font-weight: 600;
+  }
+  button.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .toolbar button, .toolbar select { min-height: 44px; }
   button:disabled { opacity: 0.4; cursor: not-allowed; }
-  .board {
+  /* Moi cap cau la 1 hang, nen 2 cot luon thang hang voi nhau. */
+  .pair, .board-head {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    max-width: 980px;
-    margin: 0 auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 12px;
   }
-  .col h2 {
-    font-size: 1rem;
+  .pair { margin-bottom: 8px; }
+  .pair-tag {
+    grid-column: 1 / -1;
     color: var(--muted);
-    text-transform: capitalize;
-    letter-spacing: 0.04em;
-    margin: 0 0 10px 4px;
+    font-size: 0.76rem;
+    margin: 6px 0 4px 4px;
   }
+  /* Cau viet tat: gian chu cho de doc tung chu cai. */
+  .item.side-tat .txt { font-weight: 600; letter-spacing: 0.05em; }
+  /* Che cau goc: lam mo cho toi khi bam chon cap cau do. */
+  .cover-goc .item.side-goc:not([style*="background"]) .txt { filter: blur(7px); user-select: none; }
+  /* Ban lap lai cho danh sach cau goc, chi can tren dien thoai. */
+  .pair-tag.side-goc, .item.side-goc .mark-btn { display: none; }
+  .board-head h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 6px 0 10px 4px;
+    color: var(--tat);
+  }
+  .board-head h2:last-child { color: var(--goc); }
   .item {
-    position: relative;
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 64px 12px 14px;
-    margin-bottom: 8px;
+    border-radius: 14px;
+    padding: 4px 6px 4px 14px;
     cursor: pointer;
     display: flex;
-    gap: 10px;
-    align-items: baseline;
-    transition: transform 0.15s ease, background 0.25s ease, border-color 0.25s ease;
+    gap: 12px;
+    align-items: center;
+    box-shadow: var(--shadow);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   }
-  .item:hover {
-    transform: translateX(2px);
-    border-color: var(--accent);
+  .item.side-goc { background: var(--panel-goc); border-color: var(--border-goc); }
+  @media (hover: hover) {
+    .item:hover { transform: translateY(-2px); box-shadow: var(--shadow-up); }
+    .item.side-tat:hover { border-color: var(--tat); }
+    .item.side-goc:hover { border-color: var(--goc); }
   }
   .item .stt {
     color: var(--muted);
-    font-size: 0.78rem;
-    min-width: 1.4em;
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+    min-width: 2em;
   }
-  .item .txt { line-height: 1.4; white-space: pre-line; }
-  .item.active-self {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--accent) inset;
+  .item .txt {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 0;
+    font-size: 1.02rem;
+    line-height: 1.45;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
   }
-  .item.pulse {
-    animation: pulse 1.4s ease;
-  }
-  @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.5); }
-    100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
-  }
-  .mark-btn {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 20px;
-    height: 20px;
+  /* Tu khoa (in dam trong Excel) mang mau cua cot do. */
+  .item.side-tat strong { color: var(--tat); }
+  .item.side-goc strong { color: var(--goc); }
+  .item mark { background: #ffd35c; color: #1c1605; border-radius: 4px; }
+  .item mark strong, .item strong mark { color: #1c1605; }
+  .item[style*="background"] strong { color: #ffe9a8; }
+  .item[style*="background"] { box-shadow: var(--shadow-up); }
+  .mark-btn, .speak-btn {
+    flex-shrink: 0;
     padding: 0;
-    border-radius: 5px;
     border: 1.5px solid var(--border);
     background: transparent;
     color: var(--muted);
@@ -291,108 +412,471 @@
     align-items: center;
     justify-content: center;
   }
-  .mark-btn:hover {
-    border-color: #ef476f;
-    color: #ef476f;
-  }
-  .mark-btn.marked {
-    background: #ef476f;
-    border-color: #ef476f;
-    color: #fff;
-  }
-  .mark-btn svg {
-    width: 12px;
-    height: 12px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    opacity: 0;
-  }
-  .mark-btn.marked svg {
-    opacity: 1;
-  }
-  .speak-btn {
-    position: absolute;
-    top: 6px;
-    right: 36px;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border-radius: 5px;
-    border: 1.5px solid var(--border);
-    background: transparent;
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .speak-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .speak-btn.speaking {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
-  .speak-btn svg {
-    width: 14px;
-    height: 14px;
+  .mark-btn svg, .speak-btn svg {
     stroke: currentColor;
     fill: none;
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  .mark-btn svg { stroke-width: 3; }
+  .mark-btn:hover { border-color: var(--no); color: var(--no); }
+  .mark-btn.marked { background: var(--no); border-color: var(--no); color: var(--on-no); }
+  .speak-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .speak-btn.speaking { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  /* Trong danh sach: vung bam 44px, phan nhin thay nho gon hon. */
+  .item .mark-btn, .item .speak-btn {
+    width: 44px;
+    height: 44px;
+    border-color: transparent;
+  }
+  .item .speak-btn, .item .speak-btn.speaking { background: transparent; border-color: transparent; }
+  .item .speak-btn svg {
+    width: 36px;
+    height: 36px;
+    padding: 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--goc);
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .item .speak-btn:hover svg, .item .speak-btn.speaking svg { background: var(--accent); color: var(--on-accent); }
+  .item .mark-btn, .item .mark-btn.marked { background: transparent; }
+  .item .mark-btn svg {
+    width: 24px;
+    height: 24px;
+    padding: 3px;
+    border: 1.5px solid currentColor;
+    border-radius: 8px;
+  }
+  .item .mark-btn:not(.marked) polyline { opacity: 0; }
+  .item .mark-btn.marked svg { background: var(--no); border-color: var(--no); }
+  .item[style*="background"] .stt,
+  .item[style*="background"] .mark-btn:not(.marked) { color: inherit; }
+  .clear-hl {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 400;
+    min-height: 44px;
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 76px;
+    transform: translateX(-50%);
+    z-index: 2200;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    padding: 12px 18px;
+    border-radius: 10px;
+    background: #b3261e;
+    color: #fff;
+    font-size: 0.92rem;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+  }
+  body.fc-open { overflow: hidden; }
+  .fc-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    --fc: var(--accent);
+  }
+  .fc-overlay[hidden] { display: none; }
+  .fc-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    max-width: 640px;
+  }
+  .fc-progress { color: var(--muted); font-size: 0.86rem; }
+  .fc-overlay [hidden] { display: none !important; }
+  .fc-screen {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    max-width: 640px;
+  }
+  .fc-panel { justify-content: center; }
+  .fc-panel h2 { margin: 0; font-size: 1.7rem; font-weight: 800; text-align: center; text-wrap: balance; }
+  /* 3 the nho xoe quat tren man hinh tuy chon. */
+  .fc-fan { position: relative; width: 120px; height: 72px; flex-shrink: 0; }
+  .fc-fan i {
+    position: absolute;
+    left: 38px;
+    top: 4px;
+    width: 44px;
+    height: 60px;
+    border-radius: 9px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    transform-origin: 50% 130%;
+  }
+  .fc-fan i:nth-child(1) { background: #5b4bb0; transform: rotate(-24deg); }
+  .fc-fan i:nth-child(2) { background: #c4481c; transform: rotate(24deg); }
+  .fc-fan i:nth-child(3) {
+    background: var(--brand);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-style: normal;
+    font-size: 1.6rem;
+    font-weight: 800;
+  }
+  .fc-field { width: 100%; border: 0; margin: 0; padding: 0; min-width: 0; }
+  .fc-field legend {
+    display: block;
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .fc-field select { width: 100%; min-height: 44px; }
+  .fc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  #fcFrontChips button { flex: 1 1 0; padding: 6px 4px; line-height: 1.25; }
+  #fcFrontChips small { display: block; font-size: 0.78rem; font-weight: 400; }
+  .fc-type { display: flex; gap: 8px; width: 100%; }
+  .fc-type[hidden], .fc-verdict[hidden] { display: none; }
+  .fc-type input {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+  .fc-type input::placeholder { font-size: 0.95rem; font-weight: 400; letter-spacing: 0; }
+  .fc-type input:focus { outline: none; border-color: var(--accent); }
+  .fc-verdict { width: 100%; text-align: center; font-weight: 600; overflow-wrap: anywhere; }
+  .fc-verdict.ok { color: var(--accent); }
+  .fc-verdict.no { color: var(--muted); }
+  .fc-verdict span { color: var(--text); }
+  .fc-verdict mark { background: var(--no); color: var(--on-no); border-radius: 4px; padding: 0 4px; }
+  #fcSourceChips { display: grid; grid-template-columns: repeat(3, 1fr); }
+  #fcSourceChips button { padding: 6px 4px; line-height: 1.25; }
+  #fcSourceChips small { display: block; font-size: 0.78rem; font-weight: 400; }
+  /* Chon theo muc luc: phan > chu de > khoang cau, moi cap 1 dong. */
+  .fc-pick {
+    margin-top: 10px;
+    padding: 4px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .fc-pick[hidden], .fc-pick label[hidden] { display: none; }
+  .fc-pick label { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+  .fc-pick label span { flex: 0 0 88px; color: var(--muted); font-size: 0.9rem; }
+  .fc-pick select { flex: 1; min-width: 0; text-overflow: ellipsis; }
+  .fc-chips button, .fc-chips input { min-height: 44px; }
+  .fc-chips button { flex: 1 1 auto; }
+  .fc-chips button.active { font-weight: 700; }
+  .fc-chips input {
+    flex: 1 1 90px;
+    width: 90px;
+    min-width: 0;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    padding: 8px 12px;
+    font-size: 0.86rem;
+  }
+  .fc-chips input:focus { outline: none; border-color: var(--accent); }
+  .fc-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+    min-height: 48px;
+    padding: 10px 26px;
+    font-size: 1rem;
+  }
+  .fc-head { justify-content: space-between; flex-wrap: nowrap; }
+  .fc-streak { color: var(--gold); font-weight: 700; margin-left: 8px; }
+  .fc-bar { flex-shrink: 0; display: flex; gap: 3px; width: 100%; height: 7px; }
+  .fc-bar div {
+    flex: 1;
+    border-radius: 999px;
+    background: var(--border);
+    transition: background 0.3s ease;
+  }
+  .fc-bar div.seen { background: color-mix(in srgb, var(--muted) 60%, var(--border)); }
+  .fc-bar div.now { background: var(--gold); }
+  .fc-bar div.ok { background: var(--accent); }
+  .fc-bar div.no { background: var(--no); }
+  .fc-rate { flex-wrap: nowrap; }
+  .fc-rate.off { visibility: hidden; }
+  .fc-rate button {
+    flex: 1;
+    min-height: 50px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    transition: transform 0.15s ease;
+  }
+  .fc-rate button:active { transform: scale(0.95); }
+  .fc-rate .no { border-color: var(--no); background: var(--no); color: var(--on-no); }
+  .fc-rate .ok { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .fc-stamp {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 92px;
+    height: 92px;
+    margin: -46px 0 0 -46px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .fc-stamp.ok { background: var(--accent); color: var(--on-accent); }
+  .fc-stamp.no { background: var(--no); color: var(--on-no); }
+  .fc-ring {
+    width: 168px;
+    height: 168px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: conic-gradient(var(--accent) calc(var(--pct) * 1%), var(--no) 0 calc(var(--pct-rated) * 1%), var(--border) 0);
+  }
+  .fc-ring span {
+    width: 134px;
+    height: 134px;
+    border-radius: 999px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    font-weight: 700;
+  }
+  .fc-missed {
+    width: 100%;
+    max-height: 34vh;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  .fc-missed > div { padding: 10px 14px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+  .fc-missed > div:last-child { border-bottom: 0; }
+  .fc-missed .fc-word { font-size: 1.24rem; }
+  .fc-missed .fc-word strong { color: var(--goc); }
+  .fc-missed .fc-tat strong { color: var(--tat); }
+  .fc-missed .fc-tat { color: var(--muted); font-size: 0.88rem; }
+  /* fc-stage: khung dung yen (chong the phia sau) > fc-card: the di chuyen
+     khi vuot/chuyen > fc-inner: phan xoay 3D gom 2 mat. */
+  .fc-stage {
+    position: relative;
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 640px;
+    min-height: 260px;
+    max-height: 460px;
+    margin-bottom: 18px;
+  }
+  .fc-stage::before, .fc-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--fc) 62%, var(--bg));
+    transform-origin: bottom;
+    transition: opacity 0.25s ease;
+  }
+  .fc-stage::before { transform: translateY(18px) scale(0.92); opacity: 0.45; }
+  .fc-stage::after { transform: translateY(9px) scale(0.96); opacity: 0.8; }
+  .fc-stage.last::before, .fc-stage.last::after { opacity: 0; }
+  .fc-card {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    perspective: 1400px;
+    cursor: pointer;
+    outline: none;
+    touch-action: pan-y;
+  }
+  /* Mau the ban sang hon tren nen toi, de chu/khung van doc ro. */
+  .fc-card { --fc-ink: color-mix(in srgb, var(--fc) 42%, #fff); }
+  html[data-theme="light"] .fc-card { --fc-ink: var(--fc); }
+  .fc-card.ghost { z-index: 2; pointer-events: none; }
+  .fc-inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.5, 1);
+  }
+  .fc-card.flipped .fc-inner { transform: rotateY(180deg); }
+  .fc-card.no-anim .fc-inner { transition: none; }
+  .fc-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 24px;
+    text-align: center;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    border-radius: 24px;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.26);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  /* Mat truoc: nen mau dac, vong tron dong tam mo o goc duoi. */
+  .fc-face-front {
+    color: #fff;
+    background:
+      radial-gradient(circle at 100% 100%, rgba(255,255,255,0.12) 0 56px, transparent 57px 88px,
+        rgba(255,255,255,0.08) 89px 124px, transparent 125px 158px, rgba(255,255,255,0.05) 159px 188px, transparent 189px),
+      linear-gradient(155deg, var(--fc), color-mix(in srgb, var(--fc) 72%, #000));
+  }
+  /* Mat sau: nen giay sang/toi theo giao dien, mau the chi con o vien, chu. */
+  .fc-face-back {
+    transform: rotateY(180deg);
+    border: 3px solid var(--fc);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--fc) 20%, var(--panel)), var(--panel) 55%);
+  }
+  .fc-card:focus-visible .fc-face { box-shadow: 0 0 0 4px color-mix(in srgb, var(--fc-ink) 60%, transparent); }
+  .fc-tag {
+    align-self: center;
+    flex-shrink: 0;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .fc-face-front .fc-tag { background: rgba(0,0,0,0.22); }
+  .fc-face-back .fc-tag { background: var(--fc); color: #fff; }
+  .fc-content { position: relative; margin: auto 0; padding: 12px 0; }
+  .fc-text { font-size: 1.9rem; font-weight: 500; line-height: 1.4; white-space: pre-line; text-wrap: balance; }
+  .fc-face-front strong { color: #ffe9a8; }
+  .fc-face-back .fc-text strong { color: var(--fc-ink); }
+  /* Chu Khai: kieu chu viet tay chuan khi hoc chu Han (may khong co thi
+     tu dung phong chu thuong). */
+  .fc-question {
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin-bottom: 16px;
+    white-space: pre-line;
+  }
+  /* Tu khoa chu Han in chim o goc mat sau. */
+  .fc-actions button { transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease; }
+  .fc-actions button:active { transform: scale(0.9); }
+  .fc-actions .speak-btn.speaking { animation: fcRing 1.1s ease-out infinite; }
+  .fc-actions .mark-btn.marked { animation: fcPop 0.35s ease; }
+  @keyframes fcRing {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); }
+    100% { box-shadow: 0 0 0 16px transparent; }
+  }
+  @keyframes fcPop { 50% { transform: scale(1.25); } }
+  .fc-confetti {
+    position: fixed;
+    top: 0;
+    width: 9px;
+    height: 14px;
+    border-radius: 2px;
+    z-index: 2100;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fc-inner, .fc-bar div { transition: none; }
+    .fc-actions .speak-btn.speaking, .fc-actions .mark-btn.marked { animation: none; }
+  }
+  .fc-actions .speak-btn, .fc-actions .mark-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+  }
+  .fc-actions .speak-btn svg, .fc-actions .mark-btn svg { width: 22px; height: 22px; }
+  .fc-actions button { min-height: 48px; }
+
   .empty {
+    text-align: center;
     color: var(--muted);
     font-size: 0.88rem;
     padding: 10px 4px;
   }
   @media (max-width: 640px) {
-    .board { grid-template-columns: 1fr; }
+    h1 { font-size: 1.5rem; }
+    .hero { padding: 22px 20px; border-radius: 20px; }
+    .hero-text { max-width: none; }
+    .hero h1 { max-width: 66%; }
+    .hero-sub { max-width: 60%; font-size: 0.92rem; }
+    .hero-cta { width: 100%; justify-content: center; }
+    .hero-art { right: 10px; top: 16px; width: 118px; transform: none; }
+    .viewbar { flex-wrap: wrap; }
+    .view-title { flex: 1 1 0; }
+    .view-name { font-size: 1.18rem; }
+    .view-actions { order: 3; width: 100%; }
+    .viewbar .view-actions button { flex: 1 1 auto; padding: 8px 10px; white-space: nowrap; }
+    .view-actions:has(#clearMarksBtn:not([hidden])) { flex-wrap: wrap; }
+    .topbar input { padding: 0 8px 0 34px; background-position: 10px center; background-size: 16px; }
     .layout { flex-direction: column; }
+    .main-content { width: 100%; }
     .sidebar {
+      /* Noi len tren cung khung nhin (khong theo dong chay trang) de mo
+         menu ra la thay ngay, khong can cuon len dau trang. */
       position: fixed;
-      top: 64px;
+      top: 68px;
       left: 14px;
       width: calc(100% - 28px);
       max-width: 320px;
-      max-height: calc(100vh - 90px);
-      overflow-y: auto;
       z-index: 900;
       box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
-    .theme-toggle, .sidebar-toggle {
-      width: 44px;
-      height: 44px;
+    /* Nhom nut hien thi gop vao 1 nut "Aa", bam de mo. */
+    .topbar #viewToolsBtn { display: flex; }
+    .view-tools {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 16px;
+      padding: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
-    .theme-toggle svg, .sidebar-toggle svg {
-      width: 21px;
-      height: 21px;
-    }
-    .font-size-controls {
-      top: 66px;
-    }
-    .font-size-controls button {
-      width: 44px;
-      height: 44px;
-    }
-    .item {
-      padding-right: 70px;
-    }
-    .speak-btn {
-      top: 2px;
-      right: 32px;
-      width: 32px;
-      height: 32px;
-    }
-    .speak-btn svg {
-      width: 18px;
-      height: 18px;
-    }
+    .view-tools.open { display: flex; }
+    /* Dien thoai: 1 cot, het danh sach viet tat roi moi den danh sach
+       cau goc (de doc lien tu tren xuong va tu nho lai). Bo khung
+       tung cap (display: contents) roi xep lai bang order. */
+    .board { display: flex; flex-direction: column; }
+    .board-head, #pairList, .pair { display: contents; }
+    .board-head h2 { order: 0; }
+    .board-head h2:last-child { order: 2; margin-top: 24px; }
+    .item, .pair-tag, .empty { order: 1; }
+    .item.side-goc, .pair-tag.side-goc { order: 3; }
+    .item { margin-bottom: 8px; }
+    .pair-tag.side-goc { display: block; }
+    .item.side-goc .mark-btn { display: flex; }
   }
   footer {
     text-align: center;
@@ -404,322 +888,742 @@
 </head>
 <body>
 
-<button id="themeToggleBtn" class="theme-toggle" onclick="toggleTheme()" aria-label="Doi giao dien sang/toi"></button>
-<button id="sidebarToggleBtn" class="sidebar-toggle" onclick="toggleSidebar()" aria-label="An/hien danh sach bai"></button>
-<div class="font-size-controls">
-  <button id="fontDecBtn" onclick="adjustFontSize(-1)" aria-label="Giam co chu">A-</button>
-  <button id="fontIncBtn" onclick="adjustFontSize(1)" aria-label="Tang co chu">A+</button>
+<div class="topbar">
+  <button id="sidebarToggleBtn" onclick="toggleSidebar()" title="Danh sách bài" aria-label="Ẩn/hiện danh sách bài"></button>
+  <input id="searchInput" type="search" placeholder="Tìm câu không dấu" aria-label="Tìm câu ở cả hai cột">
+  <button id="viewToolsBtn" onclick="toggleViewTools()" title="Hiển thị" aria-label="Tùy chỉnh hiển thị" aria-expanded="false">Aa</button>
+  <div class="view-tools" id="viewTools">
+    <button id="fontDecBtn" onclick="adjustFontSize(-1)" title="Giảm cỡ chữ" aria-label="Giảm cỡ chữ">A-</button>
+    <button id="fontIncBtn" onclick="adjustFontSize(1)" title="Tăng cỡ chữ" aria-label="Tăng cỡ chữ">A+</button>
+    <button id="coverBtn" onclick="toggleCover()">Che câu gốc</button>
+    <button id="themeToggleBtn" onclick="toggleTheme()" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối"></button>
+  </div>
 </div>
 
-<h1>Luyện đọc câu viết tắt</h1>
-<p class="subtitle">Nhan vao mot cau (viet tat hoac cau goc) de xem cau tuong ung</p>
+<header class="hero">
+  <!-- Hinh ve bang SVG nhung san trong file: cac o chu cai dau -> ca cau. -->
+  <svg class="hero-scene" viewBox="0 0 1200 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <path d="M480 300 C640 190 800 290 960 205 S1140 120 1200 130 V300 Z" fill="#fff" opacity="0.05"/>
+    <path d="M640 300 C800 240 900 300 1040 250 S1160 205 1200 210 V300 Z" fill="#fff" opacity="0.06"/>
+  </svg>
+  <svg class="hero-art" viewBox="0 0 320 240" fill="none" aria-hidden="true">
+    <circle cx="160" cy="120" r="100" fill="#fff" fill-opacity="0.08"/>
+    <rect x="58" y="102" width="238" height="116" rx="20" fill="#fff"/>
+    <g stroke-width="10" stroke-linecap="round">
+      <path d="M84 136H98M84 162H98M84 188H98" stroke="#ff8a5c"/>
+      <path d="M116 136H262M116 162H236M116 188H250" style="stroke: var(--brand)" stroke-opacity="0.35"/>
+    </g>
+    <path d="M232 52C262 54 272 66 272 88" stroke="#ffcf5c" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/>
+    <g fill="#ff8a5c">
+      <rect x="18" y="18" width="62" height="62" rx="16" transform="rotate(-6 49 49)"/>
+      <rect x="88" y="14" width="62" height="62" rx="16"/>
+      <rect x="158" y="18" width="62" height="62" rx="16" transform="rotate(6 189 49)"/>
+    </g>
+    <g fill="#5a1d06" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="36" font-weight="800" text-anchor="middle">
+      <text x="49" y="62" transform="rotate(-6 49 49)">A</text><text x="119" y="58">B</text><text x="189" y="62" transform="rotate(6 189 49)">C</text>
+    </g>
+  </svg>
+  <div class="hero-text">
+    <h1>Danh ngôn</h1>
+    <p class="hero-sub" id="heroSub"></p>
+    <ul class="hero-stats" id="heroStats"></ul>
+    <button class="hero-cta" onclick="openFlashcards()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg>Học Flashcard</button>
+  </div>
+</header>
 
 <div class="layout">
   <aside class="sidebar collapsed" id="sidebar">
-    <h3>Menu</h3>
+    <div class="nav-head">
+    <h3>Mục lục</h3>
+    <input class="nav-filter" id="navFilter" type="search" placeholder="Lọc chủ đề" aria-label="Lọc chủ đề" hidden>
+    </div>
     <div id="sectionList"></div>
   </aside>
 
-  <div class="main-content">
-    <div class="searchbar">
-      <input id="searchInput" type="text" placeholder="Tim cau (khong dau) o ca 2 cot...">
-    </div>
-
-    <div class="toolbar" id="pagerToolbar">
-      <button id="prevBtn" onclick="gotoPage(currentPage - 1)">&larr; Trang truoc</button>
-      <select id="pageSelect" onchange="gotoPage(parseInt(this.value, 10))"></select>
-      <button id="nextBtn" onclick="gotoPage(currentPage + 1)">Trang sau &rarr;</button>
-    </div>
-
-    <div class="toolbar">
-      <button onclick="clearHighlight()">Xoa highlight</button>
-      <button id="markFilterBtn" onclick="toggleMarkFilter()">Cau chua nam vung (<span id="markCount">0</span>)</button>
-      <button id="clearMarksBtn" onclick="clearAllMarks()">Xoa danh dau</button>
+  <div class="main-content" id="mainContent">
+    <div class="viewbar">
+      <button class="view-title" id="viewTitle" onclick="openNavigator()" title="Mở mục lục">
+        <span class="view-name"><span id="viewName"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+        <span class="view-sub" id="viewSub" aria-live="polite"></span>
+      </button>
+      <div class="view-actions">
+        <button id="sortBtn" onclick="toggleSort()"></button>
+        <button id="markFilterBtn" onclick="toggleMarkFilter()" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1z"/></svg><span>Chưa nắm vững (<span id="markCount">0</span>)</span></button>
+        <button id="clearMarksBtn" onclick="clearAllMarks()" hidden>Xóa đánh dấu</button>
+      </div>
+      <div class="view-arrows" id="viewArrows">
+        <button id="prevBtn" onclick="gotoPage(currentPage - 1)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button id="nextBtn" onclick="gotoPage(currentPage + 1)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
     </div>
 
     <div class="board">
-      <div class="col">
+      <div class="board-head">
         <h2>Câu viết tắt</h2>
-        <div id="tatCol"></div>
-      </div>
-      <div class="col">
         <h2>Câu gốc</h2>
-        <div id="gocCol"></div>
       </div>
+      <div id="pairList"></div>
     </div>
 
-    <div class="toolbar" id="pagerToolbarBottom">
-      <button id="prevBtnBottom" onclick="gotoPage(currentPage - 1)">&larr; Trang truoc</button>
-      <select id="pageSelectBottom" onchange="gotoPage(parseInt(this.value, 10))"></select>
-      <button id="nextBtnBottom" onclick="gotoPage(currentPage + 1)">Trang sau &rarr;</button>
+    <div class="toolbar pager" id="pagerToolbarBottom">
+      <button id="prevBtnBottom" onclick="gotoPage(currentPage - 1)"></button>
+      <button id="nextBtnBottom" onclick="gotoPage(currentPage + 1)"></button>
     </div>
 
     <footer id="footerInfo"></footer>
   </div>
 </div>
 
+<button class="clear-hl" id="clearHlBtn" onclick="clearHighlight()" hidden>Xóa tô sáng</button>
+<div class="toast" id="toast" role="alert" hidden></div>
+
+<div class="fc-overlay" id="fcOverlay" role="dialog" aria-modal="true" aria-label="Flashcard" hidden>
+  <!-- Man hinh 1: tuy chon -->
+  <div class="fc-screen fc-panel" id="fcSetup">
+    <div class="fc-fan" aria-hidden="true"><i></i><i></i><i>?</i></div>
+    <h2>Flashcard</h2>
+    <fieldset class="fc-field">
+      <legend>Học câu nào</legend>
+      <div class="fc-chips" id="fcSourceChips">
+        <button type="button" data-value="pick" onclick="setFcSource('pick')">Theo mục lục<small></small></button>
+        <button type="button" data-value="mark" onclick="setFcSource('mark')">Chưa nắm vững<small></small></button>
+        <button type="button" data-value="all" onclick="setFcSource('all')">Toàn bộ<small></small></button>
+      </div>
+      <div class="fc-pick" id="fcPick">
+        <label id="fcSectionRow"><span>Phần</span><select id="fcSection" onchange="pickFcSection(+this.value)"></select></label>
+        <label id="fcTopicRow"><span>Chủ đề</span><select id="fcTopic" onchange="pickFcTopic(+this.value)"></select></label>
+        <label id="fcPartRow"><span>Khoảng câu</span><select id="fcPart" onchange="fcPick.part = +this.value; renderSetup()"></select></label>
+      </div>
+    </fieldset>
+    <fieldset class="fc-field">
+      <legend>Số câu mỗi bộ</legend>
+      <div class="fc-chips" id="fcCountChips">
+        <button type="button" data-value="10">10</button>
+        <button type="button" data-value="20">20</button>
+        <button type="button" data-value="30">30</button>
+        <button type="button" data-value="50">50</button>
+        <button type="button" data-value="0">Tất cả</button>
+        <input id="fcCountInput" type="number" min="1" step="1" inputmode="numeric" placeholder="Số khác" aria-label="Số câu khác">
+      </div>
+    </fieldset>
+    <fieldset class="fc-field">
+      <legend>Thứ tự</legend>
+      <div class="fc-chips" id="fcOrderChips">
+        <button type="button" data-value="random">Ngẫu nhiên</button>
+        <button type="button" data-value="seq">Theo thứ tự</button>
+      </div>
+    </fieldset>
+    <fieldset class="fc-field">
+      <legend>Mặt trước của thẻ</legend>
+      <div class="fc-chips" id="fcFrontChips">
+        <button type="button" data-value="tat">Câu viết tắt<small>nhớ lại câu gốc</small></button>
+        <button type="button" data-value="goc">Câu gốc<small>tự gõ viết tắt</small></button>
+      </div>
+    </fieldset>
+    <div class="fc-progress" id="fcSetupInfo" aria-live="polite"></div>
+    <div class="fc-row">
+      <button onclick="closeFlashcards()">Đóng</button>
+      <button class="fc-primary" id="fcStart" onclick="buildDeck()">Bắt đầu</button>
+    </div>
+  </div>
+
+  <!-- Man hinh 2: hoc -->
+  <div class="fc-screen" id="fcStudy" hidden>
+    <div class="fc-row fc-head">
+      <button onclick="openSetup()">Tùy chọn</button>
+      <div class="fc-progress"><span id="fcProgress" aria-live="polite"></span><span class="fc-streak" id="fcStreak"></span></div>
+      <button onclick="closeFlashcards()">Đóng</button>
+    </div>
+    <div class="fc-bar" id="fcBar"></div>
+    <div class="fc-stage" id="fcStage">
+      <div class="fc-card" id="fcCard" role="button" tabindex="0">
+        <div class="fc-inner">
+          <div class="fc-face fc-face-front" id="fcFaceFront">
+            <span class="fc-tag" id="fcFrontTag"></span>
+            <div class="fc-content"><div class="fc-text" id="fcFrontText"></div></div>
+          </div>
+          <div class="fc-face fc-face-back" id="fcFaceBack">
+            <span class="fc-tag" id="fcBackTag"></span>
+            <div class="fc-content">
+              <div class="fc-question" id="fcQuestion"></div>
+              <div class="fc-text" id="fcBackText"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Chi hien khi mat truoc la cau goc: tu go cau viet tat de kiem tra. -->
+    <form class="fc-type" id="fcType" onsubmit="submitTyping(event)" hidden>
+      <input id="fcInput" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Gõ viết tắt, ví dụ: Đ T X M" aria-label="Gõ câu viết tắt">
+      <button class="fc-primary">Kiểm tra</button>
+    </form>
+    <div class="fc-verdict" id="fcVerdict" aria-live="polite" hidden></div>
+    <div class="fc-row fc-rate" id="fcRate">
+      <button class="no" onclick="rateCard(false)">Chưa nhớ</button>
+      <button class="ok" onclick="rateCard(true)">Nhớ rồi</button>
+    </div>
+    <div class="fc-row fc-actions" id="fcActions">
+      <button id="fcPrev" onclick="moveCard(-1)">&larr; Trước</button>
+      <button id="fcSpeak" class="speak-btn" onclick="speakCard()" title="Nghe phát âm (Google, cần Internet)" aria-label="Nghe phát âm"></button>
+      <button id="fcMark" class="mark-btn" onclick="markCard()" title="Đánh dấu câu chưa nắm vững" aria-label="Đánh dấu câu chưa nắm vững"></button>
+      <button id="fcNext" onclick="moveCard(1)">Sau &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Man hinh 3: ket qua -->
+  <div class="fc-screen fc-panel" id="fcSummary" hidden>
+    <h2 id="fcSummaryTitle"></h2>
+    <div class="fc-ring" id="fcRing"><span id="fcScore"></span></div>
+    <div class="fc-progress" id="fcSummaryText"></div>
+    <div class="fc-missed" id="fcMissed"></div>
+    <div class="fc-row" id="fcSummaryActions">
+      <button id="fcRetry" onclick="retryMissed()"></button>
+      <button id="fcNextSet" onclick="nextSet()"></button>
+      <button onclick="startSet()">Học lại bộ này</button>
+      <button id="fcMarkMissed" onclick="markMissed()">Đánh dấu chưa nắm vững</button>
+      <button onclick="openSetup()">Tùy chọn</button>
+      <button onclick="closeFlashcards()">Đóng</button>
+    </div>
+  </div>
+</div>
+
 <script>
-  const SECTIONS = [{"title": "Thơ hay", "pages": [{"label": "Tứ thập tứ đừng", "ids": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]}, {"label": "Không", "ids": [45, 46, 47, 48, 49, 50, 51, 52]}, {"label": "Sống", "ids": [53, 54, 55, 56, 57, 58, 59, 60]}, {"label": "Dại khôn", "ids": [61, 62, 63, 64, 65, 66, 67, 68]}, {"label": "Sám hối", "ids": [69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88]}, {"label": "Tâm", "ids": [89, 90, 91, 92, 93, 94]}, {"label": "Huệ Năng", "ids": [95, 96, 97, 98, 99, 100, 101, 102]}, {"label": "Khù khờ", "ids": [103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118]}, {"label": "Danh", "ids": [119, 120]}, {"label": "Khiêm", "ids": [121, 122, 123, 124]}, {"label": "An nhiên", "ids": [125, 126]}], "has_topic": true}, {"title": "Châm ngôn ngắn", "pages": [{"label": "Buông", "ids": [127, 128]}, {"label": "Giữ", "ids": [129, 130]}, {"label": "Tâm", "ids": [131, 132]}, {"label": "Hiểu", "ids": [133, 134]}, {"label": "Vô", "ids": [135, 136]}, {"label": "Bớt", "ids": [137, 138]}, {"label": "Học", "ids": [139, 140, 141, 142]}, {"label": "Thản nhiên", "ids": [143, 144, 145, 146]}, {"label": "Lùi", "ids": [147, 148, 149, 150]}, {"label": "Kỷ luật", "ids": [151, 152, 153, 154]}, {"label": "Thắng", "ids": [155, 156, 157, 158]}, {"label": "Danh", "ids": [159, 160, 161, 162]}, {"label": "Sai", "ids": [163, 164, 165, 166]}, {"label": "Lặng", "ids": [167, 168, 169, 170]}, {"label": "Bao dung", "ids": [171, 172, 173, 174]}, {"label": "Bền", "ids": [175, 176, 177, 178]}, {"label": "Chí", "ids": [179, 180, 181, 182]}], "has_topic": true}];
-  const PAIRS = {"1": {"stt": "1", "goc": "Đừng thấy xấu mà chê bai", "tat": "Đ T X M C B", "color": "#3a86ff", "ngoc": "dung thay xau ma che bai", "ntat": "d t x m c b", "word_plain": "Đừng thấy xấu mà chê bai"}, "2": {"stt": "2", "goc": "Đừng thấy tài mà ganh tỵ", "tat": "Đ T T M G T", "color": "#06d6a0", "ngoc": "dung thay tai ma ganh ty", "ntat": "d t t m g t", "word_plain": "Đừng thấy tài mà ganh tỵ"}, "3": {"stt": "3", "goc": "Đừng hiềm kỵ kẻ ghét mình", "tat": "Đ H K K G M", "color": "#ffb703", "ngoc": "dung hiem ky ke ghet minh", "ntat": "d h k k g m", "word_plain": "Đừng hiềm kỵ kẻ ghét mình"}, "4": {"stt": "4", "goc": "Đừng đoạn tình khi giàu có", "tat": "Đ Đ T K G C", "color": "#3a86ff", "ngoc": "dung doan tinh khi giau co", "ntat": "d d t k g c", "word_plain": "Đừng đoạn tình khi giàu có"}, "5": {"stt": "5", "goc": "Đừng nói khó lúc gian nan", "tat": "Đ N K L G N", "color": "#06d6a0", "ngoc": "dung noi kho luc gian nan", "ntat": "d n k l g n", "word_plain": "Đừng nói khó lúc gian nan"}, "6": {"stt": "6", "goc": "Đừng ngỡ ngàng khi hoạn nạn", "tat": "Đ N N K H N", "color": "#ffb703", "ngoc": "dung ngo ngang khi hoan nan", "ntat": "d n n k h n", "word_plain": "Đừng ngỡ ngàng khi hoạn nạn"}, "7": {"stt": "7", "goc": "Đừng làm bạn với kẻ mê", "tat": "Đ L B V K M", "color": "#3a86ff", "ngoc": "dung lam ban voi ke me", "ntat": "d l b v k m", "word_plain": "Đừng làm bạn với kẻ mê"}, "8": {"stt": "8", "goc": "Đừng bỏ nghề khi thất bại", "tat": "Đ B N K T B", "color": "#06d6a0", "ngoc": "dung bo nghe khi that bai", "ntat": "d b n k t b", "word_plain": "Đừng bỏ nghề khi thất bại"}, "9": {"stt": "9", "goc": "Đừng bị hoại lúc có danh", "tat": "Đ B H L C D", "color": "#ffb703", "ngoc": "dung bi hoai luc co danh", "ntat": "d b h l c d", "word_plain": "Đừng bị hoại lúc có danh"}, "10": {"stt": "10", "goc": "Đừng sở khanh người khác phái", "tat": "Đ S K N K P", "color": "#3a86ff", "ngoc": "dung so khanh nguoi khac phai", "ntat": "d s k n k p", "word_plain": "Đừng sở khanh người khác phái"}, "11": {"stt": "11", "goc": "Đừng sùng bái kẻ nịnh mình", "tat": "Đ S B K N M", "color": "#06d6a0", "ngoc": "dung sung bai ke ninh minh", "ntat": "d s b k n m", "word_plain": "Đừng sùng bái kẻ nịnh mình"}, "12": {"stt": "12", "goc": "Đừng nể tình mà thu nhận", "tat": "Đ N T M T N", "color": "#ffb703", "ngoc": "dung ne tinh ma thu nhan", "ntat": "d n t m t n", "word_plain": "Đừng nể tình mà thu nhận"}, "13": {"stt": "13", "goc": "Đừng tán tận cả lương tâm", "tat": "Đ T T C L T", "color": "#3a86ff", "ngoc": "dung tan tan ca luong tam", "ntat": "d t t c l t", "word_plain": "Đừng tán tận cả lương tâm"}, "14": {"stt": "14", "goc": "Đừng lầm bầm khi nóng giận", "tat": "Đ L B K N G", "color": "#06d6a0", "ngoc": "dung lam bam khi nong gian", "ntat": "d l b k n g", "word_plain": "Đừng lầm bầm khi nóng giận"}, "15": {"stt": "15", "goc": "Đừng kề cận kẻ dối gian", "tat": "Đ K C K D G", "color": "#ffb703", "ngoc": "dung ke can ke doi gian", "ntat": "d k c k d g", "word_plain": "Đừng kề cận kẻ dối gian"}, "16": {"stt": "16", "goc": "Đừng bướng gàn khi tranh cãi", "tat": "Đ B G K T C", "color": "#3a86ff", "ngoc": "dung buong gan khi tranh cai", "ntat": "d b g k t c", "word_plain": "Đừng bướng gàn khi tranh cãi"}, "17": {"stt": "17", "goc": "Đừng giải đãi chuyện học hành", "tat": "Đ G Đ C H H", "color": "#06d6a0", "ngoc": "dung giai dai chuyen hoc hanh", "ntat": "d g d c h h", "word_plain": "Đừng giải đãi chuyện học hành"}, "18": {"stt": "18", "goc": "Đừng loanh quanh nơi quán rượu", "tat": "Đ L Q N Q R", "color": "#ffb703", "ngoc": "dung loanh quanh noi quan ruou", "ntat": "d l q n q r", "word_plain": "Đừng loanh quanh nơi quán rượu"}, "19": {"stt": "19", "goc": "Đừng rũ rượi lúc bi quan", "tat": "Đ R R L B Q", "color": "#3a86ff", "ngoc": "dung ru ruoi luc bi quan", "ntat": "d r r l b q", "word_plain": "Đừng rũ rượi lúc bi quan"}, "20": {"stt": "20", "goc": "Đừng làm sang khi nghèo đói", "tat": "Đ L S K N Đ", "color": "#06d6a0", "ngoc": "dung lam sang khi ngheo doi", "ntat": "d l s k n d", "word_plain": "Đừng làm sang khi nghèo đói"}, "21": {"stt": "21", "goc": "Đừng soi mói chuyện người ta", "tat": "Đ S M C N T", "color": "#ffb703", "ngoc": "dung soi moi chuyen nguoi ta", "ntat": "d s m c n t", "word_plain": "Đừng soi mói chuyện người ta"}, "22": {"stt": "22", "goc": "Đừng lánh xa kẻ hiền trí", "tat": "Đ L X K H T", "color": "#3a86ff", "ngoc": "dung lanh xa ke hien tri", "ntat": "d l x k h t", "word_plain": "Đừng lánh xa kẻ hiền trí"}, "23": {"stt": "23", "goc": "Đừng nhụt chí mà làm càn", "tat": "Đ N C M L C", "color": "#06d6a0", "ngoc": "dung nhut chi ma lam can", "ntat": "d n c m l c", "word_plain": "Đừng nhụt chí mà làm càn"}, "24": {"stt": "24", "goc": "Đừng hoang mang khi nguy biến", "tat": "Đ H M K N B", "color": "#ffb703", "ngoc": "dung hoang mang khi nguy bien", "ntat": "d h m k n b", "word_plain": "Đừng hoang mang khi nguy biến"}, "25": {"stt": "25", "goc": "Đừng gây chiến với kẻ say", "tat": "Đ G C V K S", "color": "#3a86ff", "ngoc": "dung gay chien voi ke say", "ntat": "d g c v k s", "word_plain": "Đừng gây chiến với kẻ say"}, "26": {"stt": "26", "goc": "Đừng đi vay chơi cờ bạc", "tat": "Đ Đ V C C B", "color": "#06d6a0", "ngoc": "dung di vay choi co bac", "ntat": "d d v c c b", "word_plain": "Đừng đi vay chơi cờ bạc"}, "27": {"stt": "27", "goc": "Đừng lạnh nhạt với đồng liêu", "tat": "Đ L N V Đ L", "color": "#ffb703", "ngoc": "dung lanh nhat voi dong lieu", "ntat": "d l n v d l", "word_plain": "Đừng lạnh nhạt với đồng liêu"}, "28": {"stt": "28", "goc": "Đừng nói nhiều mà làm ít", "tat": "Đ N N M L I", "color": "#3a86ff", "ngoc": "dung noi nhieu ma lam it", "ntat": "d n n m l i", "word_plain": "Đừng nói nhiều mà làm ít"}, "29": {"stt": "29", "goc": "Đừng quấn quít lúc chia ly", "tat": "Đ Q Q L C L", "color": "#06d6a0", "ngoc": "dung quan quit luc chia ly", "ntat": "d q q l c l", "word_plain": "Đừng quấn quít lúc chia ly"}, "30": {"stt": "30", "goc": "Đừng có đỳ người ngay thẳng", "tat": "Đ C Đ N N T", "color": "#ffb703", "ngoc": "dung co dy nguoi ngay thang", "ntat": "d c d n n t", "word_plain": "Đừng có đỳ người ngay thẳng"}, "31": {"stt": "31", "goc": "Đừng la mắng chỗ đông người", "tat": "Đ L M C Đ N", "color": "#3a86ff", "ngoc": "dung la mang cho dong nguoi", "ntat": "d l m c d n", "word_plain": "Đừng la mắng chỗ đông người"}, "32": {"stt": "32", "goc": "Đừng chê cười người khuyết tật", "tat": "Đ C C N K T", "color": "#06d6a0", "ngoc": "dung che cuoi nguoi khuyet tat", "ntat": "d c c n k t", "word_plain": "Đừng chê cười người khuyết tật"}, "33": {"stt": "33", "goc": "Đừng tất bật chuyện mưu sinh", "tat": "Đ T B C M S", "color": "#ffb703", "ngoc": "dung tat bat chuyen muu sinh", "ntat": "d t b c m s", "word_plain": "Đừng tất bật chuyện mưu sinh"}, "34": {"stt": "34", "goc": "Đừng cho mình là người giỏi", "tat": "Đ C M L N G", "color": "#3a86ff", "ngoc": "dung cho minh la nguoi gioi", "ntat": "d c m l n g", "word_plain": "Đừng cho mình là người giỏi"}, "35": {"stt": "35", "goc": "Đừng có hỏi chuyện tầm phào", "tat": "Đ C H C T P", "color": "#06d6a0", "ngoc": "dung co hoi chuyen tam phao", "ntat": "d c h c t p", "word_plain": "Đừng có hỏi chuyện tầm phào"}, "36": {"stt": "36", "goc": "Đừng khát khao nguồn bất chính", "tat": "Đ K K N B C", "color": "#ffb703", "ngoc": "dung khat khao nguon bat chinh", "ntat": "d k k n b c", "word_plain": "Đừng khát khao nguồn bất chính"}, "37": {"stt": "37", "goc": "Đừng bất kính với bề trên", "tat": "Đ B K V B T", "color": "#3a86ff", "ngoc": "dung bat kinh voi be tren", "ntat": "d b k v b t", "word_plain": "Đừng bất kính với bề trên"}, "38": {"stt": "38", "goc": "Đừng tìm hên trong đen đỏ", "tat": "Đ T H T Đ Đ", "color": "#06d6a0", "ngoc": "dung tim hen trong den do", "ntat": "d t h t d d", "word_plain": "Đừng tìm hên trong đen đỏ"}, "39": {"stt": "39", "goc": "Đừng chứng tỏ mình đa tài", "tat": "Đ C T M Đ T", "color": "#ffb703", "ngoc": "dung chung to minh da tai", "ntat": "d c t m d t", "word_plain": "Đừng chứng tỏ mình đa tài"}, "40": {"stt": "40", "goc": "Đừng nói dài trong cuộc họp", "tat": "Đ N D T C H", "color": "#3a86ff", "ngoc": "dung noi dai trong cuoc hop", "ntat": "d n d t c h", "word_plain": "Đừng nói dài trong cuộc họp"}, "41": {"stt": "41", "goc": "Đừng dung nạp kẻ bất lương", "tat": "Đ D N K B L", "color": "#06d6a0", "ngoc": "dung dung nap ke bat luong", "ntat": "d d n k b l", "word_plain": "Đừng dung nạp kẻ bất lương"}, "42": {"stt": "42", "goc": "Đừng nhiễu nhương người cô thế", "tat": "Đ N N N C T", "color": "#ffb703", "ngoc": "dung nhieu nhuong nguoi co the", "ntat": "d n n n c t", "word_plain": "Đừng nhiễu nhương người cô thế"}, "43": {"stt": "43", "goc": "Đừng o bế kẻ quyền cao", "tat": "Đ O B K Q C", "color": "#3a86ff", "ngoc": "dung o be ke quyen cao", "ntat": "d o b k q c", "word_plain": "Đừng o bế kẻ quyền cao"}, "44": {"stt": "44", "goc": "Đừng tự hào sau chiến thắng", "tat": "Đ T H S C T", "color": "#06d6a0", "ngoc": "dung tu hao sau chien thang", "ntat": "d t h s c t", "word_plain": "Đừng tự hào sau chiến thắng"}, "45": {"stt": "45", "goc": "Không đau khổ lấy chi làm chất liệu", "tat": "K Đ K L C L C L", "color": "#ffb703", "ngoc": "khong dau kho lay chi lam chat lieu", "ntat": "k d k l c l c l", "word_plain": "Không đau khổ lấy chi làm chất liệu"}, "46": {"stt": "46", "goc": "Không buồn thương sao biết chuyện con người", "tat": "K B T S B C C N", "color": "#3a86ff", "ngoc": "khong buon thuong sao biet chuyen con nguoi", "ntat": "k b t s b c c n", "word_plain": "Không buồn thương sao biết chuyện con người"}, "47": {"stt": "47", "goc": "Không nghèo đói làm sao thi vị hóa", "tat": "K N Đ L S T V H", "color": "#06d6a0", "ngoc": "khong ngheo doi lam sao thi vi hoa", "ntat": "k n d l s t v h", "word_plain": "Không nghèo đói làm sao thi vị hóa"}, "48": {"stt": "48", "goc": "Không lang thang sao biết gió mưa nhiều.", "tat": "K L T S B G M N.", "color": "#ffb703", "ngoc": "khong lang thang sao biet gio mua nhieu.", "ntat": "k l t s b g m n.", "word_plain": "Không lang thang sao biết gió mưa nhiều."}, "49": {"stt": "49", "goc": "Không hổ thẹn sao biết đời vinh nhục", "tat": "K H T S B Đ V N", "color": "#3a86ff", "ngoc": "khong ho then sao biet doi vinh nhuc", "ntat": "k h t s b d v n", "word_plain": "Không hổ thẹn sao biết đời vinh nhục"}, "50": {"stt": "50", "goc": "Không đau buồn sao biết nghĩa gian nan", "tat": "K Đ B S B N G N", "color": "#06d6a0", "ngoc": "khong dau buon sao biet nghia gian nan", "ntat": "k d b s b n g n", "word_plain": "Không đau buồn sao biết nghĩa gian nan"}, "51": {"stt": "51", "goc": "Không yêu thương sao biết sâu ly biệt", "tat": "K Y T S B S L B", "color": "#ffb703", "ngoc": "khong yeu thuong sao biet sau ly biet", "ntat": "k y t s b s l b", "word_plain": "Không yêu thương sao biết sâu ly biệt"}, "52": {"stt": "52", "goc": "Không hiếu thảo sao biết đạo làm người.", "tat": "K H T S B Đ L N.", "color": "#3a86ff", "ngoc": "khong hieu thao sao biet dao lam nguoi.", "ntat": "k h t s b d l n.", "word_plain": "Không hiếu thảo sao biết đạo làm người."}, "53": {"stt": "53", "goc": "Sống không giận không hờn không oán trách", "tat": "S K G K H K O T", "color": "#06d6a0", "ngoc": "song khong gian khong hon khong oan trach", "ntat": "s k g k h k o t", "word_plain": "Sống không giận không hờn không oán trách"}, "54": {"stt": "54", "goc": "Sống mỉm cười với thử thách chông gai", "tat": "S M C V T T C G", "color": "#ffb703", "ngoc": "song mim cuoi voi thu thach chong gai", "ntat": "s m c v t t c g", "word_plain": "Sống mỉm cười với thử thách chông gai"}, "55": {"stt": "55", "goc": "Sống vươn lên cho kịp ánh ban mai", "tat": "S V L C K A B M", "color": "#3a86ff", "ngoc": "song vuon len cho kip anh ban mai", "ntat": "s v l c k a b m", "word_plain": "Sống vươn lên cho kịp ánh ban mai"}, "56": {"stt": "56", "goc": "Sống chan hòa với những người chung sống", "tat": "S C H V N N C S", "color": "#06d6a0", "ngoc": "song chan hoa voi nhung nguoi chung song", "ntat": "s c h v n n c s", "word_plain": "Sống chan hòa với những người chung sống"}, "57": {"stt": "57", "goc": "Sống là động nhưng lòng luôn bất động", "tat": "S L Đ N L L B Đ", "color": "#ffb703", "ngoc": "song la dong nhung long luon bat dong", "ntat": "s l d n l l b d", "word_plain": "Sống là động nhưng lòng luôn bất động"}, "58": {"stt": "58", "goc": "Sống là thương nhưng lòng chẳng vấn vương", "tat": "S L T N L C V V", "color": "#3a86ff", "ngoc": "song la thuong nhung long chang van vuong", "ntat": "s l t n l c v v", "word_plain": "Sống là thương nhưng lòng chẳng vấn vương"}, "59": {"stt": "59", "goc": "Sống hiên ngang danh lợi xem thường", "tat": "S H N D L X T", "color": "#06d6a0", "ngoc": "song hien ngang danh loi xem thuong", "ntat": "s h n d l x t", "word_plain": "Sống hiên ngang danh lợi xem thường"}, "60": {"stt": "60", "goc": "Tâm bất biến giữa dòng đời vạn biến.", "tat": "T B B G D Đ V B.", "color": "#ffb703", "ngoc": "tam bat bien giua dong doi van bien.", "ntat": "t b b g d d v b.", "word_plain": "Tâm bất biến giữa dòng đời vạn biến."}, "61": {"stt": "61", "goc": "Làm người có dại mới nên khôn,", "tat": "L N C D M N K,", "color": "#3a86ff", "ngoc": "lam nguoi co dai moi nen khon,", "ntat": "l n c d m n k,", "word_plain": "Làm người có dại mới nên khôn,"}, "62": {"stt": "62", "goc": "Chớ dại ngây chi, chớ quá khôn.", "tat": "C D N C, C Q K.", "color": "#06d6a0", "ngoc": "cho dai ngay chi, cho qua khon.", "ntat": "c d n c, c q k.", "word_plain": "Chớ dại ngây chi, chớ quá khôn."}, "63": {"stt": "63", "goc": "Khôn được ích mình, đừng để dại,", "tat": "K Đ I M, Đ Đ D,", "color": "#ffb703", "ngoc": "khon duoc ich minh, dung de dai,", "ntat": "k d i m, d d d,", "word_plain": "Khôn được ích mình, đừng để dại,"}, "64": {"stt": "64", "goc": "Dại thì giữ phận, chớ tranh khôn.", "tat": "D T G P, C T K.", "color": "#3a86ff", "ngoc": "dai thi giu phan, cho tranh khon.", "ntat": "d t g p, c t k.", "word_plain": "Dại thì giữ phận, chớ tranh khôn."}, "65": {"stt": "65", "goc": "Khôn mà hiểm độc là khôn dại,", "tat": "K M H Đ L K D,", "color": "#06d6a0", "ngoc": "khon ma hiem doc la khon dai,", "ntat": "k m h d l k d,", "word_plain": "Khôn mà hiểm độc là khôn dại,"}, "66": {"stt": "66", "goc": "Dại vốn hiền lành ấy dại khôn.", "tat": "D V H L Â D K.", "color": "#ffb703", "ngoc": "dai von hien lanh ay dai khon.", "ntat": "d v h l a d k.", "word_plain": "Dại vốn hiền lành ấy dại khôn."}, "67": {"stt": "67", "goc": "Chớ lấy rằng khôn khinh kẻ dại,", "tat": "C L R K K K D,", "color": "#3a86ff", "ngoc": "cho lay rang khon khinh ke dai,", "ntat": "c l r k k k d,", "word_plain": "Chớ lấy rằng khôn khinh kẻ dại,"}, "68": {"stt": "68", "goc": "Gặp thời, dại cũng hoá nên khôn.", "tat": "G T, D C H N K.", "color": "#06d6a0", "ngoc": "gap thoi, dai cung hoa nen khon.", "ntat": "g t, d c h n k.", "word_plain": "Gặp thời, dại cũng hoá nên khôn."}, "69": {"stt": "69", "goc": "Nếu trước kia kiêu ngạo,", "tat": "N T K K N,", "color": "#ffb703", "ngoc": "neu truoc kia kieu ngao,", "ntat": "n t k k n,", "word_plain": "Nếu trước kia kiêu ngạo,"}, "70": {"stt": "70", "goc": "Chẳng biết tôn trọng người,", "tat": "C B T T N,", "color": "#3a86ff", "ngoc": "chang biet ton trong nguoi,", "ntat": "c b t t n,", "word_plain": "Chẳng biết tôn trọng người,"}, "71": {"stt": "71", "goc": "Miệng chỉ thích chê cười,", "tat": "M C T C C,", "color": "#06d6a0", "ngoc": "mieng chi thich che cuoi,", "ntat": "m c t c c,", "word_plain": "Miệng chỉ thích chê cười,"}, "72": {"stt": "72", "goc": "Để cho mình là giỏi.", "tat": "Đ C M L G.", "color": "#ffb703", "ngoc": "de cho minh la gioi.", "ntat": "d c m l g.", "word_plain": "Để cho mình là giỏi."}, "73": {"stt": "73", "goc": "Kiêu căng nhìn tất cả,", "tat": "K C N T C,", "color": "#3a86ff", "ngoc": "kieu cang nhin tat ca,", "ntat": "k c n t c,", "word_plain": "Kiêu căng nhìn tất cả,"}, "74": {"stt": "74", "goc": "Cố tìm bới lỗi lầm,", "tat": "C T B L L,", "color": "#06d6a0", "ngoc": "co tim boi loi lam,", "ntat": "c t b l l,", "word_plain": "Cố tìm bới lỗi lầm,"}, "75": {"stt": "75", "goc": "Lời nói như dao đâm,", "tat": "L N N D Đ,", "color": "#ffb703", "ngoc": "loi noi nhu dao dam,", "ntat": "l n n d d,", "word_plain": "Lời nói như dao đâm,"}, "76": {"stt": "76", "goc": "Khinh thị người thái quá.", "tat": "K T N T Q.", "color": "#3a86ff", "ngoc": "khinh thi nguoi thai qua.", "ntat": "k t n t q.", "word_plain": "Khinh thị người thái quá."}, "77": {"stt": "77", "goc": "Thành công được chút ít,", "tat": "T C Đ C I,", "color": "#06d6a0", "ngoc": "thanh cong duoc chut it,", "ntat": "t c d c i,", "word_plain": "Thành công được chút ít,"}, "78": {"stt": "78", "goc": "Tưởng mình tài lắm rồi,", "tat": "T M T L R,", "color": "#ffb703", "ngoc": "tuong minh tai lam roi,", "ntat": "t m t l r,", "word_plain": "Tưởng mình tài lắm rồi,"}, "79": {"stt": "79", "goc": "Nuôi lớn mãi cái Tôi,", "tat": "N L M C T,", "color": "#3a86ff", "ngoc": "nuoi lon mai cai toi,", "ntat": "n l m c t,", "word_plain": "Nuôi lớn mãi cái Tôi,"}, "80": {"stt": "80", "goc": "Trong kiêu căng tự đắc.", "tat": "T K C T Đ.", "color": "#06d6a0", "ngoc": "trong kieu cang tu dac.", "ntat": "t k c t d.", "word_plain": "Trong kiêu căng tự đắc."}, "81": {"stt": "81", "goc": "Khi lòng đầy tự mãn,", "tat": "K L Đ T M,", "color": "#ffb703", "ngoc": "khi long day tu man,", "ntat": "k l d t m,", "word_plain": "Khi lòng đầy tự mãn,"}, "82": {"stt": "82", "goc": "Dễ nóng nảy hung hăng,", "tat": "D N N H H,", "color": "#3a86ff", "ngoc": "de nong nay hung hang,", "ntat": "d n n h h,", "word_plain": "Dễ nóng nảy hung hăng,"}, "83": {"stt": "83", "goc": "Tâm dục vọng trào dâng,", "tat": "T D V T D,", "color": "#06d6a0", "ngoc": "tam duc vong trao dang,", "ntat": "t d v t d,", "word_plain": "Tâm dục vọng trào dâng,"}, "84": {"stt": "84", "goc": "Khó mà kiềm chế được.", "tat": "K M K C Đ.", "color": "#ffb703", "ngoc": "kho ma kiem che duoc.", "ntat": "k m k c d.", "word_plain": "Khó mà kiềm chế được."}, "85": {"stt": "85", "goc": "Nay tìm về Chánh Đạo,", "tat": "N T V C Đ,", "color": "#3a86ff", "ngoc": "nay tim ve chanh dao,", "ntat": "n t v c d,", "word_plain": "Nay tìm về Chánh Đạo,"}, "86": {"stt": "86", "goc": "Hiểu nhân quả nghiệp duyên,", "tat": "H N Q N D,", "color": "#06d6a0", "ngoc": "hieu nhan qua nghiep duyen,", "ntat": "h n q n d,", "word_plain": "Hiểu nhân quả nghiệp duyên,"}, "87": {"stt": "87", "goc": "Lòng ray rứt triền miên,", "tat": "L R R T M,", "color": "#ffb703", "ngoc": "long ray rut trien mien,", "ntat": "l r r t m,", "word_plain": "Lòng ray rứt triền miên,"}, "88": {"stt": "88", "goc": "Xin cúi đầu sám hối.", "tat": "X C Đ S H.", "color": "#3a86ff", "ngoc": "xin cui dau sam hoi.", "ntat": "x c d s h.", "word_plain": "Xin cúi đầu sám hối."}, "89": {"stt": "89", "goc": "Tâm phải rộng để dung nạp người tài", "tat": "T P R Đ D N N T", "color": "#06d6a0", "ngoc": "tam phai rong de dung nap nguoi tai", "ntat": "t p r d d n n t", "word_plain": "Tâm phải rộng để dung nạp người tài"}, "90": {"stt": "90", "goc": "Tâm phải lớn để tha thứ khoan dung", "tat": "T P L Đ T T K D", "color": "#ffb703", "ngoc": "tam phai lon de tha thu khoan dung", "ntat": "t p l d t t k d", "word_plain": "Tâm phải lớn để tha thứ khoan dung"}, "91": {"stt": "91", "goc": "Tâm phải vững để kiên định lập trường", "tat": "T P V Đ K Đ L T", "color": "#3a86ff", "ngoc": "tam phai vung de kien dinh lap truong", "ntat": "t p v d k d l t", "word_plain": "Tâm phải vững để kiên định lập trường"}, "92": {"stt": "92", "goc": "Tâm phải sáng để phân biệt tà chánh", "tat": "T P S Đ P B T C", "color": "#06d6a0", "ngoc": "tam phai sang de phan biet ta chanh", "ntat": "t p s d p b t c", "word_plain": "Tâm phải sáng để phân biệt tà chánh"}, "93": {"stt": "93", "goc": "Tâm phải quán để tu dưỡng không ngừng", "tat": "T P Q Đ T D K N", "color": "#ffb703", "ngoc": "tam phai quan de tu duong khong ngung", "ntat": "t p q d t d k n", "word_plain": "Tâm phải quán để tu dưỡng không ngừng"}, "94": {"stt": "94", "goc": "Tâm phải rỗng để an nhiên tự tại", "tat": "T P R Đ A N T T", "color": "#3a86ff", "ngoc": "tam phai rong de an nhien tu tai", "ntat": "t p r d a n t t", "word_plain": "Tâm phải rỗng để an nhiên tự tại"}, "95": {"stt": "95", "goc": "Thân là cây Bồ Đề", "tat": "T L C B Đ", "color": "#06d6a0", "ngoc": "than la cay bo de", "ntat": "t l c b d", "word_plain": "Thân là cây Bồ Đề"}, "96": {"stt": "96", "goc": "Tâm như đài gương sáng", "tat": "T N Đ G S", "color": "#ffb703", "ngoc": "tam nhu dai guong sang", "ntat": "t n d g s", "word_plain": "Tâm như đài gương sáng"}, "97": {"stt": "97", "goc": "Luôn cần mẫn lau chùi", "tat": "L C M L C", "color": "#3a86ff", "ngoc": "luon can man lau chui", "ntat": "l c m l c", "word_plain": "Luôn cần mẫn lau chùi"}, "98": {"stt": "98", "goc": "Đừng để cho bụi bám.", "tat": "Đ Đ C B B.", "color": "#06d6a0", "ngoc": "dung de cho bui bam.", "ntat": "d d c b b.", "word_plain": "Đừng để cho bụi bám."}, "99": {"stt": "99", "goc": "Bồ đề vốn không cội", "tat": "B Đ V K C", "color": "#ffb703", "ngoc": "bo de von khong coi", "ntat": "b d v k c", "word_plain": "Bồ đề vốn không cội"}, "100": {"stt": "100", "goc": "Gương sáng cũng không đài", "tat": "G S C K Đ", "color": "#3a86ff", "ngoc": "guong sang cung khong dai", "ntat": "g s c k d", "word_plain": "Gương sáng cũng không đài"}, "101": {"stt": "101", "goc": "Xưa nay không một vật", "tat": "X N K M V", "color": "#06d6a0", "ngoc": "xua nay khong mot vat", "ntat": "x n k m v", "word_plain": "Xưa nay không một vật"}, "102": {"stt": "102", "goc": "Chỗ nào bụi nhuốm đây?", "tat": "C N B N Đ?", "color": "#ffb703", "ngoc": "cho nao bui nhuom day?", "ntat": "c n b n d?", "word_plain": "Chỗ nào bụi nhuốm đây?"}, "103": {"stt": "103", "goc": "Thánh nhân đãi kẻ khù khờ", "tat": "T N Đ K K K", "color": "#3a86ff", "ngoc": "thanh nhan dai ke khu kho", "ntat": "t n d k k k", "word_plain": "Thánh nhân đãi kẻ khù khờ"}, "104": {"stt": "104", "goc": "Bởi vì kẻ ngốc trước giờ ít tham", "tat": "B V K N T G I T", "color": "#06d6a0", "ngoc": "boi vi ke ngoc truoc gio it tham", "ntat": "b v k n t g i t", "word_plain": "Bởi vì kẻ ngốc trước giờ ít tham"}, "105": {"stt": "105", "goc": "Việc mình thì lặng lẽ làm", "tat": "V M T L L L", "color": "#ffb703", "ngoc": "viec minh thi lang le lam", "ntat": "v m t l l l", "word_plain": "Việc mình thì lặng lẽ làm"}, "106": {"stt": "106", "goc": "Việc người không biết không ham ngó nhìn", "tat": "V N K B K H N N", "color": "#3a86ff", "ngoc": "viec nguoi khong biet khong ham ngo nhin", "ntat": "v n k b k h n n", "word_plain": "Việc người không biết không ham ngó nhìn"}, "107": {"stt": "107", "goc": "Dễ dàng xây dựng đức tin", "tat": "D D X D Đ T", "color": "#06d6a0", "ngoc": "de dang xay dung duc tin", "ntat": "d d x d d t", "word_plain": "Dễ dàng xây dựng đức tin"}, "108": {"stt": "108", "goc": "Tâm từ đơn giản để xin đất trời", "tat": "T T Đ G Đ X Đ T", "color": "#ffb703", "ngoc": "tam tu don gian de xin dat troi", "ntat": "t t d g d x d t", "word_plain": "Tâm từ đơn giản để xin đất trời"}, "109": {"stt": "109", "goc": "Kẻ ngốc ít nói nên lời", "tat": "K N I N N L", "color": "#3a86ff", "ngoc": "ke ngoc it noi nen loi", "ntat": "k n i n n l", "word_plain": "Kẻ ngốc ít nói nên lời"}, "110": {"stt": "110", "goc": "Có bao oan uổng nhận rồi cho qua", "tat": "C B O U N R C Q", "color": "#06d6a0", "ngoc": "co bao oan uong nhan roi cho qua", "ntat": "c b o u n r c q", "word_plain": "Có bao oan uổng nhận rồi cho qua"}, "111": {"stt": "111", "goc": "Tự nhiên nghiệp lực phai nhòa", "tat": "T N N L P N", "color": "#ffb703", "ngoc": "tu nhien nghiep luc phai nhoa", "ntat": "t n n l p n", "word_plain": "Tự nhiên nghiệp lực phai nhòa"}, "112": {"stt": "112", "goc": "Nhẫn ba la mật thế là tự xong", "tat": "N B L M T L T X", "color": "#3a86ff", "ngoc": "nhan ba la mat the la tu xong", "ntat": "n b l m t l t x", "word_plain": "Nhẫn ba la mật thế là tự xong"}, "113": {"stt": "113", "goc": "Chẳng cần tu tập lòng vòng", "tat": "C C T T L V", "color": "#06d6a0", "ngoc": "chang can tu tap long vong", "ntat": "c c t t l v", "word_plain": "Chẳng cần tu tập lòng vòng"}, "114": {"stt": "114", "goc": "Nhất tâm niệm Phật sáng trong luân hồi", "tat": "N T N P S T L H", "color": "#ffb703", "ngoc": "nhat tam niem phat sang trong luan hoi", "ntat": "n t n p s t l h", "word_plain": "Nhất tâm niệm Phật sáng trong luân hồi"}, "115": {"stt": "115", "goc": "Kẻ khờ có ít cái tôi", "tat": "K K C I C T", "color": "#3a86ff", "ngoc": "ke kho co it cai toi", "ntat": "k k c i c t", "word_plain": "Kẻ khờ có ít cái tôi"}, "116": {"stt": "116", "goc": "Dễ dàng vô ngã rửa trôi mộng trần", "tat": "D D V N R T M T", "color": "#06d6a0", "ngoc": "de dang vo nga rua troi mong tran", "ntat": "d d v n r t m t", "word_plain": "Dễ dàng vô ngã rửa trôi mộng trần"}, "117": {"stt": "117", "goc": "Kẻ khờ dễ gặp thánh nhân", "tat": "K K D G T N", "color": "#ffb703", "ngoc": "ke kho de gap thanh nhan", "ntat": "k k d g t n", "word_plain": "Kẻ khờ dễ gặp thánh nhân"}, "118": {"stt": "118", "goc": "Người thông minh quá khó gần trời cao", "tat": "N T M Q K G T C", "color": "#3a86ff", "ngoc": "nguoi thong minh qua kho gan troi cao", "ntat": "n t m q k g t c", "word_plain": "Người thông minh quá khó gần trời cao"}, "119": {"stt": "119", "goc": "Người biết giữ đạo khi danh đến", "tat": "N B G Đ K D Đ", "color": "#06d6a0", "ngoc": "nguoi biet giu dao khi danh den", "ntat": "n b g d k d d", "word_plain": "Người biết giữ đạo khi danh đến"}, "120": {"stt": "120", "goc": "Danh mới bền lâu, chẳng thoáng qua", "tat": "D M B L, C T Q", "color": "#ffb703", "ngoc": "danh moi ben lau, chang thoang qua", "ntat": "d m b l, c t q", "word_plain": "Danh mới bền lâu, chẳng thoáng qua"}, "121": {"stt": "121", "goc": "Khiêm tốn giấu tài", "tat": "K T G T", "color": "#3a86ff", "ngoc": "khiem ton giau tai", "ntat": "k t g t", "word_plain": "Khiêm tốn giấu tài"}, "122": {"stt": "122", "goc": "Thể hiện hàm súc", "tat": "T H H S", "color": "#06d6a0", "ngoc": "the hien ham suc", "ntat": "t h h s", "word_plain": "Thể hiện hàm súc"}, "123": {"stt": "123", "goc": "Giữ sạch giữa bẩn", "tat": "G S G B", "color": "#ffb703", "ngoc": "giu sach giua ban", "ntat": "g s g b", "word_plain": "Giữ sạch giữa bẩn"}, "124": {"stt": "124", "goc": "Lấy lui làm tiến", "tat": "L L L T", "color": "#3a86ff", "ngoc": "lay lui lam tien", "ntat": "l l l t", "word_plain": "Lấy lui làm tiến"}, "125": {"stt": "125", "goc": "Lòng thênh thang giữa dòng đời vội vã", "tat": "L T T G D Đ V V", "color": "#06d6a0", "ngoc": "long thenh thang giua dong doi voi va", "ntat": "l t t g d d v v", "word_plain": "Lòng thênh thang giữa dòng đời vội vã"}, "126": {"stt": "126", "goc": "Tâm an nhiên trong thế sự xoay vần", "tat": "T A N T T S X V", "color": "#ffb703", "ngoc": "tam an nhien trong the su xoay van", "ntat": "t a n t t s x v", "word_plain": "Tâm an nhiên trong thế sự xoay vần"}, "127": {"stt": "1", "goc": "Bỏ xuống cho nhẹ gánh đường xa", "tat": "B X C N G Đ X", "color": "#3a86ff", "ngoc": "bo xuong cho nhe ganh duong xa", "ntat": "b x c n g d x", "word_plain": "Bỏ xuống cho nhẹ gánh đường xa"}, "128": {"stt": "2", "goc": "Cầm lên để hiểu lòng nhân ái.", "tat": "C L Đ H L N A.", "color": "#06d6a0", "ngoc": "cam len de hieu long nhan ai.", "ntat": "c l d h l n a.", "word_plain": "Cầm lên để hiểu lòng nhân ái."}, "129": {"stt": "3", "goc": "Đến không mang gì, lòng tựa gió", "tat": "Đ K M G, L T G", "color": "#ffb703", "ngoc": "den khong mang gi, long tua gio", "ntat": "d k m g, l t g", "word_plain": "Đến không mang gì, lòng tựa gió"}, "130": {"stt": "4", "goc": "Đi chẳng giữ chi, bước như mây", "tat": "Đ C G C, B N M", "color": "#3a86ff", "ngoc": "di chang giu chi, buoc nhu may", "ntat": "d c g c, b n m", "word_plain": "Đi chẳng giữ chi, bước như mây"}, "131": {"stt": "5", "goc": "Việc đời trôi qua, lòng không vướng", "tat": "V Đ T Q, L K V", "color": "#06d6a0", "ngoc": "viec doi troi qua, long khong vuong", "ntat": "v d t q, l k v", "word_plain": "Việc đời trôi qua, lòng không vướng"}, "132": {"stt": "6", "goc": "Tâm thái lặng tờ, trí thêm trong", "tat": "T T L T, T T T", "color": "#ffb703", "ngoc": "tam thai lang to, tri them trong", "ntat": "t t l t, t t t", "word_plain": "Tâm thái lặng tờ, trí thêm trong"}, "133": {"stt": "7", "goc": "Hiểu để thương, lòng thêm rộng mở", "tat": "H Đ T, L T R M", "color": "#3a86ff", "ngoc": "hieu de thuong, long them rong mo", "ntat": "h d t, l t r m", "word_plain": "Hiểu để thương, lòng thêm rộng mở"}, "134": {"stt": "8", "goc": "Buông để nhẹ, trí mãi tinh anh", "tat": "B Đ N, T M T A", "color": "#06d6a0", "ngoc": "buong de nhe, tri mai tinh anh", "ntat": "b d n, t m t a", "word_plain": "Buông để nhẹ, trí mãi tinh anh"}, "135": {"stt": "9", "goc": "Vô sự là tiên", "tat": "V S L T", "color": "#ffb703", "ngoc": "vo su la tien", "ntat": "v s l t", "word_plain": "Vô sự là tiên"}, "136": {"stt": "10", "goc": "Hồn nhiên là Phật", "tat": "H N L P", "color": "#3a86ff", "ngoc": "hon nhien la phat", "ntat": "h n l p", "word_plain": "Hồn nhiên là Phật"}, "137": {"stt": "11", "goc": "Bớt một chút tham, tâm thanh tịnh", "tat": "B M C T, T T T", "color": "#06d6a0", "ngoc": "bot mot chut tham, tam thanh tinh", "ntat": "b m c t, t t t", "word_plain": "Bớt một chút tham, tâm thanh tịnh"}, "138": {"stt": "12", "goc": "Thêm một chút nhẫn, trí sáng ngời", "tat": "T M C N, T S N", "color": "#ffb703", "ngoc": "them mot chut nhan, tri sang ngoi", "ntat": "t m c n, t s n", "word_plain": "Thêm một chút nhẫn, trí sáng ngời"}, "139": {"stt": "13", "goc": "Thấy người có điểm tốt", "tat": "T N C Đ T", "color": "#3a86ff", "ngoc": "thay nguoi co diem tot", "ntat": "t n c d t", "word_plain": "Thấy người có điểm tốt"}, "140": {"stt": "14", "goc": "Chân thành học hỏi theo", "tat": "C T H H T", "color": "#06d6a0", "ngoc": "chan thanh hoc hoi theo", "ntat": "c t h h t", "word_plain": "Chân thành học hỏi theo"}, "141": {"stt": "15", "goc": "Không tranh cũng không đấu", "tat": "K T C K Đ", "color": "#ffb703", "ngoc": "khong tranh cung khong dau", "ntat": "k t c k d", "word_plain": "Không tranh cũng không đấu"}, "142": {"stt": "16", "goc": "Đời đẹp đẽ hơn nhiều", "tat": "Đ Đ Đ H N", "color": "#3a86ff", "ngoc": "doi dep de hon nhieu", "ntat": "d d d h n", "word_plain": "Đời đẹp đẽ hơn nhiều"}, "143": {"stt": "17", "goc": "Thản nhiên nhìn được mất.", "tat": "T N N Đ M.", "color": "#06d6a0", "ngoc": "than nhien nhin duoc mat.", "ntat": "t n n d m.", "word_plain": "Thản nhiên nhìn được mất."}, "144": {"stt": "18", "goc": "Bình lặng trước khen chê.", "tat": "B L T K C.", "color": "#ffb703", "ngoc": "binh lang truoc khen che.", "ntat": "b l t k c.", "word_plain": "Bình lặng trước khen chê."}, "145": {"stt": "19", "goc": "Lòng này không vướng bận.", "tat": "L N K V B.", "color": "#3a86ff", "ngoc": "long nay khong vuong ban.", "ntat": "l n k v b.", "word_plain": "Lòng này không vướng bận."}, "146": {"stt": "20", "goc": "Tiêu dao đời trôi qua.", "tat": "T D Đ T Q.", "color": "#06d6a0", "ngoc": "tieu dao doi troi qua.", "ntat": "t d d t q.", "word_plain": "Tiêu dao đời trôi qua."}, "147": {"stt": "21", "goc": "Lùi thêm một bước nhỏ.", "tat": "L T M B N.", "color": "#ffb703", "ngoc": "lui them mot buoc nho.", "ntat": "l t m b n.", "word_plain": "Lùi thêm một bước nhỏ."}, "148": {"stt": "22", "goc": "Trời đất rộng mênh mang.", "tat": "T Đ R M M.", "color": "#3a86ff", "ngoc": "troi dat rong menh mang.", "ntat": "t d r m m.", "word_plain": "Trời đất rộng mênh mang."}, "149": {"stt": "23", "goc": "Thắng người đâu ích lợi.", "tat": "T N Đ I L.", "color": "#06d6a0", "ngoc": "thang nguoi dau ich loi.", "ntat": "t n d i l.", "word_plain": "Thắng người đâu ích lợi."}, "150": {"stt": "24", "goc": "Thắng mình mới vẻ vang.", "tat": "T M M V V.", "color": "#ffb703", "ngoc": "thang minh moi ve vang.", "ntat": "t m m v v.", "word_plain": "Thắng mình mới vẻ vang."}, "151": {"stt": "25", "goc": "Việc hôm nay làm trọn,", "tat": "V H N L T,", "color": "#3a86ff", "ngoc": "viec hom nay lam tron,", "ntat": "v h n l t,", "word_plain": "Việc hôm nay làm trọn,"}, "152": {"stt": "26", "goc": "Chớ hẹn đến ngày mai.", "tat": "C H Đ N M.", "color": "#06d6a0", "ngoc": "cho hen den ngay mai.", "ntat": "c h d n m.", "word_plain": "Chớ hẹn đến ngày mai."}, "153": {"stt": "27", "goc": "Người biết giữ kỷ luật,", "tat": "N B G K L,", "color": "#ffb703", "ngoc": "nguoi biet giu ky luat,", "ntat": "n b g k l,", "word_plain": "Người biết giữ kỷ luật,"}, "154": {"stt": "28", "goc": "Không sớm cũng thành tài.", "tat": "K S C T T.", "color": "#3a86ff", "ngoc": "khong som cung thanh tai.", "ntat": "k s c t t.", "word_plain": "Không sớm cũng thành tài."}, "155": {"stt": "29", "goc": "Mỗi ngày thêm một bước,", "tat": "M N T M B,", "color": "#06d6a0", "ngoc": "moi ngay them mot buoc,", "ntat": "m n t m b,", "word_plain": "Mỗi ngày thêm một bước,"}, "156": {"stt": "30", "goc": "Năm tháng hóa đường dài.", "tat": "N T H Đ D.", "color": "#ffb703", "ngoc": "nam thang hoa duong dai.", "ntat": "n t h d d.", "word_plain": "Năm tháng hóa đường dài."}, "157": {"stt": "31", "goc": "Chẳng so đo thiên hạ,", "tat": "C S Đ T H,", "color": "#3a86ff", "ngoc": "chang so do thien ha,", "ntat": "c s d t h,", "word_plain": "Chẳng so đo thiên hạ,"}, "158": {"stt": "32", "goc": "Chỉ cần thắng chính ta.", "tat": "C C T C T.", "color": "#06d6a0", "ngoc": "chi can thang chinh ta.", "ntat": "c c t c t.", "word_plain": "Chỉ cần thắng chính ta."}, "159": {"stt": "33", "goc": "Danh nhiều thêm nặng gánh,", "tat": "D N T N G,", "color": "#ffb703", "ngoc": "danh nhieu them nang ganh,", "ntat": "d n t n g,", "word_plain": "Danh nhiều thêm nặng gánh,"}, "160": {"stt": "34", "goc": "Lợi lớn lắm ưu phiền.", "tat": "L L L Ư P.", "color": "#3a86ff", "ngoc": "loi lon lam uu phien.", "ntat": "l l l u p.", "word_plain": "Lợi lớn lắm ưu phiền."}, "161": {"stt": "35", "goc": "Biết đủ lòng thanh thản,", "tat": "B Đ L T T,", "color": "#06d6a0", "ngoc": "biet du long thanh than,", "ntat": "b d l t t,", "word_plain": "Biết đủ lòng thanh thản,"}, "162": {"stt": "36", "goc": "Ngày nào cũng bình yên.", "tat": "N N C B Y.", "color": "#ffb703", "ngoc": "ngay nao cung binh yen.", "ntat": "n n c b y.", "word_plain": "Ngày nào cũng bình yên."}, "163": {"stt": "37", "goc": "Sai rồi biết nhận lỗi,", "tat": "S R B N L,", "color": "#3a86ff", "ngoc": "sai roi biet nhan loi,", "ntat": "s r b n l,", "word_plain": "Sai rồi biết nhận lỗi,"}, "164": {"stt": "38", "goc": "Chẳng mất mặt chút nào.", "tat": "C M M C N.", "color": "#06d6a0", "ngoc": "chang mat mat chut nao.", "ntat": "c m m c n.", "word_plain": "Chẳng mất mặt chút nào."}, "165": {"stt": "39", "goc": "Biết sai mà sửa đổi,", "tat": "B S M S Đ,", "color": "#ffb703", "ngoc": "biet sai ma sua doi,", "ntat": "b s m s d,", "word_plain": "Biết sai mà sửa đổi,"}, "166": {"stt": "40", "goc": "Mới đáng bậc anh hào.", "tat": "M Đ B A H.", "color": "#3a86ff", "ngoc": "moi dang bac anh hao.", "ntat": "m d b a h.", "word_plain": "Mới đáng bậc anh hào."}, "167": {"stt": "41", "goc": "Chẳng có đời bình lặng,", "tat": "C C Đ B L,", "color": "#06d6a0", "ngoc": "chang co doi binh lang,", "ntat": "c c d b l,", "word_plain": "Chẳng có đời bình lặng,"}, "168": {"stt": "42", "goc": "Chỉ có người bình yên.", "tat": "C C N B Y.", "color": "#ffb703", "ngoc": "chi co nguoi binh yen.", "ntat": "c c n b y.", "word_plain": "Chỉ có người bình yên."}, "169": {"stt": "43", "goc": "Lòng buông bỏ lo lắng,", "tat": "L B B L L,", "color": "#3a86ff", "ngoc": "long buong bo lo lang,", "ntat": "l b b l l,", "word_plain": "Lòng buông bỏ lo lắng,"}, "170": {"stt": "44", "goc": "Tâm ai chẳng muộn phiền.", "tat": "T A C M P.", "color": "#06d6a0", "ngoc": "tam ai chang muon phien.", "ntat": "t a c m p.", "word_plain": "Tâm ai chẳng muộn phiền."}, "171": {"stt": "45", "goc": "Người sai chớ ghét bỏ,", "tat": "N S C G B,", "color": "#ffb703", "ngoc": "nguoi sai cho ghet bo,", "ntat": "n s c g b,", "word_plain": "Người sai chớ ghét bỏ,"}, "172": {"stt": "46", "goc": "Ai chẳng lúc sai lầm.", "tat": "A C L S L.", "color": "#3a86ff", "ngoc": "ai chang luc sai lam.", "ntat": "a c l s l.", "word_plain": "Ai chẳng lúc sai lầm."}, "173": {"stt": "47", "goc": "Bao dung thêm một chút,", "tat": "B D T M C,", "color": "#06d6a0", "ngoc": "bao dung them mot chut,", "ntat": "b d t m c,", "word_plain": "Bao dung thêm một chút,"}, "174": {"stt": "48", "goc": "Đời nhẹ tựa khói mây.", "tat": "Đ N T K M.", "color": "#ffb703", "ngoc": "doi nhe tua khoi may.", "ntat": "d n t k m.", "word_plain": "Đời nhẹ tựa khói mây."}, "175": {"stt": "49", "goc": "Đường dài đâu đáng ngại,", "tat": "Đ D Đ Đ N,", "color": "#3a86ff", "ngoc": "duong dai dau dang ngai,", "ntat": "d d d d n,", "word_plain": "Đường dài đâu đáng ngại,"}, "176": {"stt": "50", "goc": "Chỉ sợ muốn dừng chân.", "tat": "C S M D C.", "color": "#06d6a0", "ngoc": "chi so muon dung chan.", "ntat": "c s m d c.", "word_plain": "Chỉ sợ muốn dừng chân."}, "177": {"stt": "51", "goc": "Học hoài rồi cũng giỏi,", "tat": "H H R C G,", "color": "#ffb703", "ngoc": "hoc hoai roi cung gioi,", "ntat": "h h r c g,", "word_plain": "Học hoài rồi cũng giỏi,"}, "178": {"stt": "52", "goc": "Lòng bền tự thành công.", "tat": "L B T T C.", "color": "#3a86ff", "ngoc": "long ben tu thanh cong.", "ntat": "l b t t c.", "word_plain": "Lòng bền tự thành công."}, "179": {"stt": "53", "goc": "Mang trong tâm chí lớn,", "tat": "M T T C L,", "color": "#06d6a0", "ngoc": "mang trong tam chi lon,", "ntat": "m t t c l,", "word_plain": "Mang trong tâm chí lớn,"}, "180": {"stt": "54", "goc": "Bước từng bước vững vàng.", "tat": "B T B V V.", "color": "#ffb703", "ngoc": "buoc tung buoc vung vang.", "ntat": "b t b v v.", "word_plain": "Bước từng bước vững vàng."}, "181": {"stt": "55", "goc": "Hôm nay chăm gieo hạt,", "tat": "H N C G H,", "color": "#3a86ff", "ngoc": "hom nay cham gieo hat,", "ntat": "h n c g h,", "word_plain": "Hôm nay chăm gieo hạt,"}, "182": {"stt": "56", "goc": "Ngày mai gặt huy hoàng.", "tat": "N M G H H.", "color": "#06d6a0", "ngoc": "ngay mai gat huy hoang.", "ntat": "n m g h h.", "word_plain": "Ngày mai gặt huy hoàng."}};
+  const SECTIONS = [{"title": "Thơ hay", "pages": [{"topic": "Tứ thập tứ đừng", "label": "Câu 1–44", "ids": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]}, {"topic": "Không", "label": "Câu 45–52", "ids": [45, 46, 47, 48, 49, 50, 51, 52]}, {"topic": "Sống", "label": "Câu 53–60", "ids": [53, 54, 55, 56, 57, 58, 59, 60]}, {"topic": "Dại khôn", "label": "Câu 61–68", "ids": [61, 62, 63, 64, 65, 66, 67, 68]}, {"topic": "Sám hối", "label": "Câu 69–88", "ids": [69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88]}, {"topic": "Tâm", "label": "Câu 89–94", "ids": [89, 90, 91, 92, 93, 94]}, {"topic": "Huệ Năng", "label": "Câu 95–102", "ids": [95, 96, 97, 98, 99, 100, 101, 102]}, {"topic": "Khù khờ", "label": "Câu 103–118", "ids": [103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118]}, {"topic": "Danh", "label": "Câu 119–120", "ids": [119, 120]}, {"topic": "Khiêm", "label": "Câu 121–124", "ids": [121, 122, 123, 124]}, {"topic": "An nhiên", "label": "Câu 125–126", "ids": [125, 126]}], "pages_desc": [{"topic": "An nhiên", "label": "Câu 125–126", "ids": [126, 125]}, {"topic": "Khiêm", "label": "Câu 121–124", "ids": [124, 123, 122, 121]}, {"topic": "Danh", "label": "Câu 119–120", "ids": [120, 119]}, {"topic": "Khù khờ", "label": "Câu 103–118", "ids": [118, 117, 116, 115, 114, 113, 112, 111, 110, 109, 108, 107, 106, 105, 104, 103]}, {"topic": "Huệ Năng", "label": "Câu 95–102", "ids": [102, 101, 100, 99, 98, 97, 96, 95]}, {"topic": "Tâm", "label": "Câu 89–94", "ids": [94, 93, 92, 91, 90, 89]}, {"topic": "Sám hối", "label": "Câu 69–88", "ids": [88, 87, 86, 85, 84, 83, 82, 81, 80, 79, 78, 77, 76, 75, 74, 73, 72, 71, 70, 69]}, {"topic": "Dại khôn", "label": "Câu 61–68", "ids": [68, 67, 66, 65, 64, 63, 62, 61]}, {"topic": "Sống", "label": "Câu 53–60", "ids": [60, 59, 58, 57, 56, 55, 54, 53]}, {"topic": "Không", "label": "Câu 45–52", "ids": [52, 51, 50, 49, 48, 47, 46, 45]}, {"topic": "Tứ thập tứ đừng", "label": "Câu 1–44", "ids": [44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]}], "has_topic": true}, {"title": "Châm ngôn ngắn", "pages": [{"topic": "Buông", "label": "Câu 1–2", "ids": [127, 128]}, {"topic": "Giữ", "label": "Câu 3–4", "ids": [129, 130]}, {"topic": "Tâm", "label": "Câu 5–6", "ids": [131, 132]}, {"topic": "Hiểu", "label": "Câu 7–8", "ids": [133, 134]}, {"topic": "Vô", "label": "Câu 9–10", "ids": [135, 136]}, {"topic": "Bớt", "label": "Câu 11–12", "ids": [137, 138]}, {"topic": "Học", "label": "Câu 13–16", "ids": [139, 140, 141, 142]}, {"topic": "Thản nhiên", "label": "Câu 17–20", "ids": [143, 144, 145, 146]}, {"topic": "Lùi", "label": "Câu 21–24", "ids": [147, 148, 149, 150]}, {"topic": "Kỷ luật", "label": "Câu 25–28", "ids": [151, 152, 153, 154]}, {"topic": "Thắng", "label": "Câu 29–32", "ids": [155, 156, 157, 158]}, {"topic": "Danh", "label": "Câu 33–36", "ids": [159, 160, 161, 162]}, {"topic": "Sai", "label": "Câu 37–40", "ids": [163, 164, 165, 166]}, {"topic": "Lặng", "label": "Câu 41–44", "ids": [167, 168, 169, 170]}, {"topic": "Bao dung", "label": "Câu 45–48", "ids": [171, 172, 173, 174]}, {"topic": "Bền", "label": "Câu 49–52", "ids": [175, 176, 177, 178]}, {"topic": "Chí", "label": "Câu 53–56", "ids": [179, 180, 181, 182]}], "pages_desc": [{"topic": "Chí", "label": "Câu 53–56", "ids": [182, 181, 180, 179]}, {"topic": "Bền", "label": "Câu 49–52", "ids": [178, 177, 176, 175]}, {"topic": "Bao dung", "label": "Câu 45–48", "ids": [174, 173, 172, 171]}, {"topic": "Lặng", "label": "Câu 41–44", "ids": [170, 169, 168, 167]}, {"topic": "Sai", "label": "Câu 37–40", "ids": [166, 165, 164, 163]}, {"topic": "Danh", "label": "Câu 33–36", "ids": [162, 161, 160, 159]}, {"topic": "Thắng", "label": "Câu 29–32", "ids": [158, 157, 156, 155]}, {"topic": "Kỷ luật", "label": "Câu 25–28", "ids": [154, 153, 152, 151]}, {"topic": "Lùi", "label": "Câu 21–24", "ids": [150, 149, 148, 147]}, {"topic": "Thản nhiên", "label": "Câu 17–20", "ids": [146, 145, 144, 143]}, {"topic": "Học", "label": "Câu 13–16", "ids": [142, 141, 140, 139]}, {"topic": "Bớt", "label": "Câu 11–12", "ids": [138, 137]}, {"topic": "Vô", "label": "Câu 9–10", "ids": [136, 135]}, {"topic": "Hiểu", "label": "Câu 7–8", "ids": [134, 133]}, {"topic": "Tâm", "label": "Câu 5–6", "ids": [132, 131]}, {"topic": "Giữ", "label": "Câu 3–4", "ids": [130, 129]}, {"topic": "Buông", "label": "Câu 1–2", "ids": [128, 127]}], "has_topic": true}];
+  const PAIRS = {"1": {"stt": "1", "tat": "Đ T X M C B", "goc": "Đừng thấy xấu mà chê bai", "color": "#0e7490", "ntat": "d t x m c b", "ngoc": "dung thay xau ma che bai", "word_plain": "Đừng thấy xấu mà chê bai", "tts_lang": "vi"}, "2": {"stt": "2", "tat": "Đ T T M G T", "goc": "Đừng thấy tài mà ganh tỵ", "color": "#c4481c", "ntat": "d t t m g t", "ngoc": "dung thay tai ma ganh ty", "word_plain": "Đừng thấy tài mà ganh tỵ", "tts_lang": "vi"}, "3": {"stt": "3", "tat": "Đ H K K G M", "goc": "Đừng hiềm kỵ kẻ ghét mình", "color": "#1d6aa8", "ntat": "d h k k g m", "ngoc": "dung hiem ky ke ghet minh", "word_plain": "Đừng hiềm kỵ kẻ ghét mình", "tts_lang": "vi"}, "4": {"stt": "4", "tat": "Đ Đ T K G C", "goc": "Đừng đoạn tình khi giàu có", "color": "#a8325f", "ntat": "d d t k g c", "ngoc": "dung doan tinh khi giau co", "word_plain": "Đừng đoạn tình khi giàu có", "tts_lang": "vi"}, "5": {"stt": "5", "tat": "Đ N K L G N", "goc": "Đừng nói khó lúc gian nan", "color": "#8a3a9c", "ntat": "d n k l g n", "ngoc": "dung noi kho luc gian nan", "word_plain": "Đừng nói khó lúc gian nan", "tts_lang": "vi"}, "6": {"stt": "6", "tat": "Đ N N K H N", "goc": "Đừng ngỡ ngàng khi hoạn nạn", "color": "#5b4bb0", "ntat": "d n n k h n", "ngoc": "dung ngo ngang khi hoan nan", "word_plain": "Đừng ngỡ ngàng khi hoạn nạn", "tts_lang": "vi"}, "7": {"stt": "7", "tat": "Đ L B V K M", "goc": "Đừng làm bạn với kẻ mê", "color": "#0e7490", "ntat": "d l b v k m", "ngoc": "dung lam ban voi ke me", "word_plain": "Đừng làm bạn với kẻ mê", "tts_lang": "vi"}, "8": {"stt": "8", "tat": "Đ B N K T B", "goc": "Đừng bỏ nghề khi thất bại", "color": "#c4481c", "ntat": "d b n k t b", "ngoc": "dung bo nghe khi that bai", "word_plain": "Đừng bỏ nghề khi thất bại", "tts_lang": "vi"}, "9": {"stt": "9", "tat": "Đ B H L C D", "goc": "Đừng bị hoại lúc có danh", "color": "#1d6aa8", "ntat": "d b h l c d", "ngoc": "dung bi hoai luc co danh", "word_plain": "Đừng bị hoại lúc có danh", "tts_lang": "vi"}, "10": {"stt": "10", "tat": "Đ S K N K P", "goc": "Đừng sở khanh người khác phái", "color": "#a8325f", "ntat": "d s k n k p", "ngoc": "dung so khanh nguoi khac phai", "word_plain": "Đừng sở khanh người khác phái", "tts_lang": "vi"}, "11": {"stt": "11", "tat": "Đ S B K N M", "goc": "Đừng sùng bái kẻ nịnh mình", "color": "#8a3a9c", "ntat": "d s b k n m", "ngoc": "dung sung bai ke ninh minh", "word_plain": "Đừng sùng bái kẻ nịnh mình", "tts_lang": "vi"}, "12": {"stt": "12", "tat": "Đ N T M T N", "goc": "Đừng nể tình mà thu nhận", "color": "#5b4bb0", "ntat": "d n t m t n", "ngoc": "dung ne tinh ma thu nhan", "word_plain": "Đừng nể tình mà thu nhận", "tts_lang": "vi"}, "13": {"stt": "13", "tat": "Đ T T C L T", "goc": "Đừng tán tận cả lương tâm", "color": "#0e7490", "ntat": "d t t c l t", "ngoc": "dung tan tan ca luong tam", "word_plain": "Đừng tán tận cả lương tâm", "tts_lang": "vi"}, "14": {"stt": "14", "tat": "Đ L B K N G", "goc": "Đừng lầm bầm khi nóng giận", "color": "#c4481c", "ntat": "d l b k n g", "ngoc": "dung lam bam khi nong gian", "word_plain": "Đừng lầm bầm khi nóng giận", "tts_lang": "vi"}, "15": {"stt": "15", "tat": "Đ K C K D G", "goc": "Đừng kề cận kẻ dối gian", "color": "#1d6aa8", "ntat": "d k c k d g", "ngoc": "dung ke can ke doi gian", "word_plain": "Đừng kề cận kẻ dối gian", "tts_lang": "vi"}, "16": {"stt": "16", "tat": "Đ B G K T C", "goc": "Đừng bướng gàn khi tranh cãi", "color": "#a8325f", "ntat": "d b g k t c", "ngoc": "dung buong gan khi tranh cai", "word_plain": "Đừng bướng gàn khi tranh cãi", "tts_lang": "vi"}, "17": {"stt": "17", "tat": "Đ G Đ C H H", "goc": "Đừng giải đãi chuyện học hành", "color": "#8a3a9c", "ntat": "d g d c h h", "ngoc": "dung giai dai chuyen hoc hanh", "word_plain": "Đừng giải đãi chuyện học hành", "tts_lang": "vi"}, "18": {"stt": "18", "tat": "Đ L Q N Q R", "goc": "Đừng loanh quanh nơi quán rượu", "color": "#5b4bb0", "ntat": "d l q n q r", "ngoc": "dung loanh quanh noi quan ruou", "word_plain": "Đừng loanh quanh nơi quán rượu", "tts_lang": "vi"}, "19": {"stt": "19", "tat": "Đ R R L B Q", "goc": "Đừng rũ rượi lúc bi quan", "color": "#0e7490", "ntat": "d r r l b q", "ngoc": "dung ru ruoi luc bi quan", "word_plain": "Đừng rũ rượi lúc bi quan", "tts_lang": "vi"}, "20": {"stt": "20", "tat": "Đ L S K N Đ", "goc": "Đừng làm sang khi nghèo đói", "color": "#c4481c", "ntat": "d l s k n d", "ngoc": "dung lam sang khi ngheo doi", "word_plain": "Đừng làm sang khi nghèo đói", "tts_lang": "vi"}, "21": {"stt": "21", "tat": "Đ S M C N T", "goc": "Đừng soi mói chuyện người ta", "color": "#1d6aa8", "ntat": "d s m c n t", "ngoc": "dung soi moi chuyen nguoi ta", "word_plain": "Đừng soi mói chuyện người ta", "tts_lang": "vi"}, "22": {"stt": "22", "tat": "Đ L X K H T", "goc": "Đừng lánh xa kẻ hiền trí", "color": "#a8325f", "ntat": "d l x k h t", "ngoc": "dung lanh xa ke hien tri", "word_plain": "Đừng lánh xa kẻ hiền trí", "tts_lang": "vi"}, "23": {"stt": "23", "tat": "Đ N C M L C", "goc": "Đừng nhụt chí mà làm càn", "color": "#8a3a9c", "ntat": "d n c m l c", "ngoc": "dung nhut chi ma lam can", "word_plain": "Đừng nhụt chí mà làm càn", "tts_lang": "vi"}, "24": {"stt": "24", "tat": "Đ H M K N B", "goc": "Đừng hoang mang khi nguy biến", "color": "#5b4bb0", "ntat": "d h m k n b", "ngoc": "dung hoang mang khi nguy bien", "word_plain": "Đừng hoang mang khi nguy biến", "tts_lang": "vi"}, "25": {"stt": "25", "tat": "Đ G C V K S", "goc": "Đừng gây chiến với kẻ say", "color": "#0e7490", "ntat": "d g c v k s", "ngoc": "dung gay chien voi ke say", "word_plain": "Đừng gây chiến với kẻ say", "tts_lang": "vi"}, "26": {"stt": "26", "tat": "Đ Đ V C C B", "goc": "Đừng đi vay chơi cờ bạc", "color": "#c4481c", "ntat": "d d v c c b", "ngoc": "dung di vay choi co bac", "word_plain": "Đừng đi vay chơi cờ bạc", "tts_lang": "vi"}, "27": {"stt": "27", "tat": "Đ L N V Đ L", "goc": "Đừng lạnh nhạt với đồng liêu", "color": "#1d6aa8", "ntat": "d l n v d l", "ngoc": "dung lanh nhat voi dong lieu", "word_plain": "Đừng lạnh nhạt với đồng liêu", "tts_lang": "vi"}, "28": {"stt": "28", "tat": "Đ N N M L I", "goc": "Đừng nói nhiều mà làm ít", "color": "#a8325f", "ntat": "d n n m l i", "ngoc": "dung noi nhieu ma lam it", "word_plain": "Đừng nói nhiều mà làm ít", "tts_lang": "vi"}, "29": {"stt": "29", "tat": "Đ Q Q L C L", "goc": "Đừng quấn quít lúc chia ly", "color": "#8a3a9c", "ntat": "d q q l c l", "ngoc": "dung quan quit luc chia ly", "word_plain": "Đừng quấn quít lúc chia ly", "tts_lang": "vi"}, "30": {"stt": "30", "tat": "Đ C Đ N N T", "goc": "Đừng có đỳ người ngay thẳng", "color": "#5b4bb0", "ntat": "d c d n n t", "ngoc": "dung co dy nguoi ngay thang", "word_plain": "Đừng có đỳ người ngay thẳng", "tts_lang": "vi"}, "31": {"stt": "31", "tat": "Đ L M C Đ N", "goc": "Đừng la mắng chỗ đông người", "color": "#0e7490", "ntat": "d l m c d n", "ngoc": "dung la mang cho dong nguoi", "word_plain": "Đừng la mắng chỗ đông người", "tts_lang": "vi"}, "32": {"stt": "32", "tat": "Đ C C N K T", "goc": "Đừng chê cười người khuyết tật", "color": "#c4481c", "ntat": "d c c n k t", "ngoc": "dung che cuoi nguoi khuyet tat", "word_plain": "Đừng chê cười người khuyết tật", "tts_lang": "vi"}, "33": {"stt": "33", "tat": "Đ T B C M S", "goc": "Đừng tất bật chuyện mưu sinh", "color": "#1d6aa8", "ntat": "d t b c m s", "ngoc": "dung tat bat chuyen muu sinh", "word_plain": "Đừng tất bật chuyện mưu sinh", "tts_lang": "vi"}, "34": {"stt": "34", "tat": "Đ C M L N G", "goc": "Đừng cho mình là người giỏi", "color": "#a8325f", "ntat": "d c m l n g", "ngoc": "dung cho minh la nguoi gioi", "word_plain": "Đừng cho mình là người giỏi", "tts_lang": "vi"}, "35": {"stt": "35", "tat": "Đ C H C T P", "goc": "Đừng có hỏi chuyện tầm phào", "color": "#8a3a9c", "ntat": "d c h c t p", "ngoc": "dung co hoi chuyen tam phao", "word_plain": "Đừng có hỏi chuyện tầm phào", "tts_lang": "vi"}, "36": {"stt": "36", "tat": "Đ K K N B C", "goc": "Đừng khát khao nguồn bất chính", "color": "#5b4bb0", "ntat": "d k k n b c", "ngoc": "dung khat khao nguon bat chinh", "word_plain": "Đừng khát khao nguồn bất chính", "tts_lang": "vi"}, "37": {"stt": "37", "tat": "Đ B K V B T", "goc": "Đừng bất kính với bề trên", "color": "#0e7490", "ntat": "d b k v b t", "ngoc": "dung bat kinh voi be tren", "word_plain": "Đừng bất kính với bề trên", "tts_lang": "vi"}, "38": {"stt": "38", "tat": "Đ T H T Đ Đ", "goc": "Đừng tìm hên trong đen đỏ", "color": "#c4481c", "ntat": "d t h t d d", "ngoc": "dung tim hen trong den do", "word_plain": "Đừng tìm hên trong đen đỏ", "tts_lang": "vi"}, "39": {"stt": "39", "tat": "Đ C T M Đ T", "goc": "Đừng chứng tỏ mình đa tài", "color": "#1d6aa8", "ntat": "d c t m d t", "ngoc": "dung chung to minh da tai", "word_plain": "Đừng chứng tỏ mình đa tài", "tts_lang": "vi"}, "40": {"stt": "40", "tat": "Đ N D T C H", "goc": "Đừng nói dài trong cuộc họp", "color": "#a8325f", "ntat": "d n d t c h", "ngoc": "dung noi dai trong cuoc hop", "word_plain": "Đừng nói dài trong cuộc họp", "tts_lang": "vi"}, "41": {"stt": "41", "tat": "Đ D N K B L", "goc": "Đừng dung nạp kẻ bất lương", "color": "#8a3a9c", "ntat": "d d n k b l", "ngoc": "dung dung nap ke bat luong", "word_plain": "Đừng dung nạp kẻ bất lương", "tts_lang": "vi"}, "42": {"stt": "42", "tat": "Đ N N N C T", "goc": "Đừng nhiễu nhương người cô thế", "color": "#5b4bb0", "ntat": "d n n n c t", "ngoc": "dung nhieu nhuong nguoi co the", "word_plain": "Đừng nhiễu nhương người cô thế", "tts_lang": "vi"}, "43": {"stt": "43", "tat": "Đ O B K Q C", "goc": "Đừng o bế kẻ quyền cao", "color": "#0e7490", "ntat": "d o b k q c", "ngoc": "dung o be ke quyen cao", "word_plain": "Đừng o bế kẻ quyền cao", "tts_lang": "vi"}, "44": {"stt": "44", "tat": "Đ T H S C T", "goc": "Đừng tự hào sau chiến thắng", "color": "#c4481c", "ntat": "d t h s c t", "ngoc": "dung tu hao sau chien thang", "word_plain": "Đừng tự hào sau chiến thắng", "tts_lang": "vi"}, "45": {"stt": "45", "tat": "K Đ K L C L C L", "goc": "Không đau khổ lấy chi làm chất liệu", "color": "#1d6aa8", "ntat": "k d k l c l c l", "ngoc": "khong dau kho lay chi lam chat lieu", "word_plain": "Không đau khổ lấy chi làm chất liệu", "tts_lang": "vi"}, "46": {"stt": "46", "tat": "K B T S B C C N", "goc": "Không buồn thương sao biết chuyện con người", "color": "#a8325f", "ntat": "k b t s b c c n", "ngoc": "khong buon thuong sao biet chuyen con nguoi", "word_plain": "Không buồn thương sao biết chuyện con người", "tts_lang": "vi"}, "47": {"stt": "47", "tat": "K N Đ L S T V H", "goc": "Không nghèo đói làm sao thi vị hóa", "color": "#8a3a9c", "ntat": "k n d l s t v h", "ngoc": "khong ngheo doi lam sao thi vi hoa", "word_plain": "Không nghèo đói làm sao thi vị hóa", "tts_lang": "vi"}, "48": {"stt": "48", "tat": "K L T S B G M N.", "goc": "Không lang thang sao biết gió mưa nhiều.", "color": "#5b4bb0", "ntat": "k l t s b g m n.", "ngoc": "khong lang thang sao biet gio mua nhieu.", "word_plain": "Không lang thang sao biết gió mưa nhiều.", "tts_lang": "vi"}, "49": {"stt": "49", "tat": "K H T S B Đ V N", "goc": "Không hổ thẹn sao biết đời vinh nhục", "color": "#0e7490", "ntat": "k h t s b d v n", "ngoc": "khong ho then sao biet doi vinh nhuc", "word_plain": "Không hổ thẹn sao biết đời vinh nhục", "tts_lang": "vi"}, "50": {"stt": "50", "tat": "K Đ B S B N G N", "goc": "Không đau buồn sao biết nghĩa gian nan", "color": "#c4481c", "ntat": "k d b s b n g n", "ngoc": "khong dau buon sao biet nghia gian nan", "word_plain": "Không đau buồn sao biết nghĩa gian nan", "tts_lang": "vi"}, "51": {"stt": "51", "tat": "K Y T S B S L B", "goc": "Không yêu thương sao biết sâu ly biệt", "color": "#1d6aa8", "ntat": "k y t s b s l b", "ngoc": "khong yeu thuong sao biet sau ly biet", "word_plain": "Không yêu thương sao biết sâu ly biệt", "tts_lang": "vi"}, "52": {"stt": "52", "tat": "K H T S B Đ L N.", "goc": "Không hiếu thảo sao biết đạo làm người.", "color": "#a8325f", "ntat": "k h t s b d l n.", "ngoc": "khong hieu thao sao biet dao lam nguoi.", "word_plain": "Không hiếu thảo sao biết đạo làm người.", "tts_lang": "vi"}, "53": {"stt": "53", "tat": "S K G K H K O T", "goc": "Sống không giận không hờn không oán trách", "color": "#8a3a9c", "ntat": "s k g k h k o t", "ngoc": "song khong gian khong hon khong oan trach", "word_plain": "Sống không giận không hờn không oán trách", "tts_lang": "vi"}, "54": {"stt": "54", "tat": "S M C V T T C G", "goc": "Sống mỉm cười với thử thách chông gai", "color": "#5b4bb0", "ntat": "s m c v t t c g", "ngoc": "song mim cuoi voi thu thach chong gai", "word_plain": "Sống mỉm cười với thử thách chông gai", "tts_lang": "vi"}, "55": {"stt": "55", "tat": "S V L C K A B M", "goc": "Sống vươn lên cho kịp ánh ban mai", "color": "#0e7490", "ntat": "s v l c k a b m", "ngoc": "song vuon len cho kip anh ban mai", "word_plain": "Sống vươn lên cho kịp ánh ban mai", "tts_lang": "vi"}, "56": {"stt": "56", "tat": "S C H V N N C S", "goc": "Sống chan hòa với những người chung sống", "color": "#c4481c", "ntat": "s c h v n n c s", "ngoc": "song chan hoa voi nhung nguoi chung song", "word_plain": "Sống chan hòa với những người chung sống", "tts_lang": "vi"}, "57": {"stt": "57", "tat": "S L Đ N L L B Đ", "goc": "Sống là động nhưng lòng luôn bất động", "color": "#1d6aa8", "ntat": "s l d n l l b d", "ngoc": "song la dong nhung long luon bat dong", "word_plain": "Sống là động nhưng lòng luôn bất động", "tts_lang": "vi"}, "58": {"stt": "58", "tat": "S L T N L C V V", "goc": "Sống là thương nhưng lòng chẳng vấn vương", "color": "#a8325f", "ntat": "s l t n l c v v", "ngoc": "song la thuong nhung long chang van vuong", "word_plain": "Sống là thương nhưng lòng chẳng vấn vương", "tts_lang": "vi"}, "59": {"stt": "59", "tat": "S H N D L X T", "goc": "Sống hiên ngang danh lợi xem thường", "color": "#8a3a9c", "ntat": "s h n d l x t", "ngoc": "song hien ngang danh loi xem thuong", "word_plain": "Sống hiên ngang danh lợi xem thường", "tts_lang": "vi"}, "60": {"stt": "60", "tat": "T B B G D Đ V B.", "goc": "Tâm bất biến giữa dòng đời vạn biến.", "color": "#5b4bb0", "ntat": "t b b g d d v b.", "ngoc": "tam bat bien giua dong doi van bien.", "word_plain": "Tâm bất biến giữa dòng đời vạn biến.", "tts_lang": "vi"}, "61": {"stt": "61", "tat": "L N C D M N K,", "goc": "Làm người có dại mới nên khôn,", "color": "#0e7490", "ntat": "l n c d m n k,", "ngoc": "lam nguoi co dai moi nen khon,", "word_plain": "Làm người có dại mới nên khôn,", "tts_lang": "vi"}, "62": {"stt": "62", "tat": "C D N C, C Q K.", "goc": "Chớ dại ngây chi, chớ quá khôn.", "color": "#c4481c", "ntat": "c d n c, c q k.", "ngoc": "cho dai ngay chi, cho qua khon.", "word_plain": "Chớ dại ngây chi, chớ quá khôn.", "tts_lang": "vi"}, "63": {"stt": "63", "tat": "K Đ I M, Đ Đ D,", "goc": "Khôn được ích mình, đừng để dại,", "color": "#1d6aa8", "ntat": "k d i m, d d d,", "ngoc": "khon duoc ich minh, dung de dai,", "word_plain": "Khôn được ích mình, đừng để dại,", "tts_lang": "vi"}, "64": {"stt": "64", "tat": "D T G P, C T K.", "goc": "Dại thì giữ phận, chớ tranh khôn.", "color": "#a8325f", "ntat": "d t g p, c t k.", "ngoc": "dai thi giu phan, cho tranh khon.", "word_plain": "Dại thì giữ phận, chớ tranh khôn.", "tts_lang": "vi"}, "65": {"stt": "65", "tat": "K M H Đ L K D,", "goc": "Khôn mà hiểm độc là khôn dại,", "color": "#8a3a9c", "ntat": "k m h d l k d,", "ngoc": "khon ma hiem doc la khon dai,", "word_plain": "Khôn mà hiểm độc là khôn dại,", "tts_lang": "vi"}, "66": {"stt": "66", "tat": "D V H L Â D K.", "goc": "Dại vốn hiền lành ấy dại khôn.", "color": "#5b4bb0", "ntat": "d v h l a d k.", "ngoc": "dai von hien lanh ay dai khon.", "word_plain": "Dại vốn hiền lành ấy dại khôn.", "tts_lang": "vi"}, "67": {"stt": "67", "tat": "C L R K K K D,", "goc": "Chớ lấy rằng khôn khinh kẻ dại,", "color": "#0e7490", "ntat": "c l r k k k d,", "ngoc": "cho lay rang khon khinh ke dai,", "word_plain": "Chớ lấy rằng khôn khinh kẻ dại,", "tts_lang": "vi"}, "68": {"stt": "68", "tat": "G T, D C H N K.", "goc": "Gặp thời, dại cũng hoá nên khôn.", "color": "#c4481c", "ntat": "g t, d c h n k.", "ngoc": "gap thoi, dai cung hoa nen khon.", "word_plain": "Gặp thời, dại cũng hoá nên khôn.", "tts_lang": "vi"}, "69": {"stt": "69", "tat": "N T K K N,", "goc": "Nếu trước kia kiêu ngạo,", "color": "#1d6aa8", "ntat": "n t k k n,", "ngoc": "neu truoc kia kieu ngao,", "word_plain": "Nếu trước kia kiêu ngạo,", "tts_lang": "vi"}, "70": {"stt": "70", "tat": "C B T T N,", "goc": "Chẳng biết tôn trọng người,", "color": "#a8325f", "ntat": "c b t t n,", "ngoc": "chang biet ton trong nguoi,", "word_plain": "Chẳng biết tôn trọng người,", "tts_lang": "vi"}, "71": {"stt": "71", "tat": "M C T C C,", "goc": "Miệng chỉ thích chê cười,", "color": "#8a3a9c", "ntat": "m c t c c,", "ngoc": "mieng chi thich che cuoi,", "word_plain": "Miệng chỉ thích chê cười,", "tts_lang": "vi"}, "72": {"stt": "72", "tat": "Đ C M L G.", "goc": "Để cho mình là giỏi.", "color": "#5b4bb0", "ntat": "d c m l g.", "ngoc": "de cho minh la gioi.", "word_plain": "Để cho mình là giỏi.", "tts_lang": "vi"}, "73": {"stt": "73", "tat": "K C N T C,", "goc": "Kiêu căng nhìn tất cả,", "color": "#0e7490", "ntat": "k c n t c,", "ngoc": "kieu cang nhin tat ca,", "word_plain": "Kiêu căng nhìn tất cả,", "tts_lang": "vi"}, "74": {"stt": "74", "tat": "C T B L L,", "goc": "Cố tìm bới lỗi lầm,", "color": "#c4481c", "ntat": "c t b l l,", "ngoc": "co tim boi loi lam,", "word_plain": "Cố tìm bới lỗi lầm,", "tts_lang": "vi"}, "75": {"stt": "75", "tat": "L N N D Đ,", "goc": "Lời nói như dao đâm,", "color": "#1d6aa8", "ntat": "l n n d d,", "ngoc": "loi noi nhu dao dam,", "word_plain": "Lời nói như dao đâm,", "tts_lang": "vi"}, "76": {"stt": "76", "tat": "K T N T Q.", "goc": "Khinh thị người thái quá.", "color": "#a8325f", "ntat": "k t n t q.", "ngoc": "khinh thi nguoi thai qua.", "word_plain": "Khinh thị người thái quá.", "tts_lang": "vi"}, "77": {"stt": "77", "tat": "T C Đ C I,", "goc": "Thành công được chút ít,", "color": "#8a3a9c", "ntat": "t c d c i,", "ngoc": "thanh cong duoc chut it,", "word_plain": "Thành công được chút ít,", "tts_lang": "vi"}, "78": {"stt": "78", "tat": "T M T L R,", "goc": "Tưởng mình tài lắm rồi,", "color": "#5b4bb0", "ntat": "t m t l r,", "ngoc": "tuong minh tai lam roi,", "word_plain": "Tưởng mình tài lắm rồi,", "tts_lang": "vi"}, "79": {"stt": "79", "tat": "N L M C T,", "goc": "Nuôi lớn mãi cái Tôi,", "color": "#0e7490", "ntat": "n l m c t,", "ngoc": "nuoi lon mai cai toi,", "word_plain": "Nuôi lớn mãi cái Tôi,", "tts_lang": "vi"}, "80": {"stt": "80", "tat": "T K C T Đ.", "goc": "Trong kiêu căng tự đắc.", "color": "#c4481c", "ntat": "t k c t d.", "ngoc": "trong kieu cang tu dac.", "word_plain": "Trong kiêu căng tự đắc.", "tts_lang": "vi"}, "81": {"stt": "81", "tat": "K L Đ T M,", "goc": "Khi lòng đầy tự mãn,", "color": "#1d6aa8", "ntat": "k l d t m,", "ngoc": "khi long day tu man,", "word_plain": "Khi lòng đầy tự mãn,", "tts_lang": "vi"}, "82": {"stt": "82", "tat": "D N N H H,", "goc": "Dễ nóng nảy hung hăng,", "color": "#a8325f", "ntat": "d n n h h,", "ngoc": "de nong nay hung hang,", "word_plain": "Dễ nóng nảy hung hăng,", "tts_lang": "vi"}, "83": {"stt": "83", "tat": "T D V T D,", "goc": "Tâm dục vọng trào dâng,", "color": "#8a3a9c", "ntat": "t d v t d,", "ngoc": "tam duc vong trao dang,", "word_plain": "Tâm dục vọng trào dâng,", "tts_lang": "vi"}, "84": {"stt": "84", "tat": "K M K C Đ.", "goc": "Khó mà kiềm chế được.", "color": "#5b4bb0", "ntat": "k m k c d.", "ngoc": "kho ma kiem che duoc.", "word_plain": "Khó mà kiềm chế được.", "tts_lang": "vi"}, "85": {"stt": "85", "tat": "N T V C Đ,", "goc": "Nay tìm về Chánh Đạo,", "color": "#0e7490", "ntat": "n t v c d,", "ngoc": "nay tim ve chanh dao,", "word_plain": "Nay tìm về Chánh Đạo,", "tts_lang": "vi"}, "86": {"stt": "86", "tat": "H N Q N D,", "goc": "Hiểu nhân quả nghiệp duyên,", "color": "#c4481c", "ntat": "h n q n d,", "ngoc": "hieu nhan qua nghiep duyen,", "word_plain": "Hiểu nhân quả nghiệp duyên,", "tts_lang": "vi"}, "87": {"stt": "87", "tat": "L R R T M,", "goc": "Lòng ray rứt triền miên,", "color": "#1d6aa8", "ntat": "l r r t m,", "ngoc": "long ray rut trien mien,", "word_plain": "Lòng ray rứt triền miên,", "tts_lang": "vi"}, "88": {"stt": "88", "tat": "X C Đ S H.", "goc": "Xin cúi đầu sám hối.", "color": "#a8325f", "ntat": "x c d s h.", "ngoc": "xin cui dau sam hoi.", "word_plain": "Xin cúi đầu sám hối.", "tts_lang": "vi"}, "89": {"stt": "89", "tat": "T P R Đ D N N T", "goc": "Tâm phải rộng để dung nạp người tài", "color": "#8a3a9c", "ntat": "t p r d d n n t", "ngoc": "tam phai rong de dung nap nguoi tai", "word_plain": "Tâm phải rộng để dung nạp người tài", "tts_lang": "vi"}, "90": {"stt": "90", "tat": "T P L Đ T T K D", "goc": "Tâm phải lớn để tha thứ khoan dung", "color": "#5b4bb0", "ntat": "t p l d t t k d", "ngoc": "tam phai lon de tha thu khoan dung", "word_plain": "Tâm phải lớn để tha thứ khoan dung", "tts_lang": "vi"}, "91": {"stt": "91", "tat": "T P V Đ K Đ L T", "goc": "Tâm phải vững để kiên định lập trường", "color": "#0e7490", "ntat": "t p v d k d l t", "ngoc": "tam phai vung de kien dinh lap truong", "word_plain": "Tâm phải vững để kiên định lập trường", "tts_lang": "vi"}, "92": {"stt": "92", "tat": "T P S Đ P B T C", "goc": "Tâm phải sáng để phân biệt tà chánh", "color": "#c4481c", "ntat": "t p s d p b t c", "ngoc": "tam phai sang de phan biet ta chanh", "word_plain": "Tâm phải sáng để phân biệt tà chánh", "tts_lang": "vi"}, "93": {"stt": "93", "tat": "T P Q Đ T D K N", "goc": "Tâm phải quán để tu dưỡng không ngừng", "color": "#1d6aa8", "ntat": "t p q d t d k n", "ngoc": "tam phai quan de tu duong khong ngung", "word_plain": "Tâm phải quán để tu dưỡng không ngừng", "tts_lang": "vi"}, "94": {"stt": "94", "tat": "T P R Đ A N T T", "goc": "Tâm phải rỗng để an nhiên tự tại", "color": "#a8325f", "ntat": "t p r d a n t t", "ngoc": "tam phai rong de an nhien tu tai", "word_plain": "Tâm phải rỗng để an nhiên tự tại", "tts_lang": "vi"}, "95": {"stt": "95", "tat": "T L C B Đ", "goc": "Thân là cây Bồ Đề", "color": "#8a3a9c", "ntat": "t l c b d", "ngoc": "than la cay bo de", "word_plain": "Thân là cây Bồ Đề", "tts_lang": "vi"}, "96": {"stt": "96", "tat": "T N Đ G S", "goc": "Tâm như đài gương sáng", "color": "#5b4bb0", "ntat": "t n d g s", "ngoc": "tam nhu dai guong sang", "word_plain": "Tâm như đài gương sáng", "tts_lang": "vi"}, "97": {"stt": "97", "tat": "L C M L C", "goc": "Luôn cần mẫn lau chùi", "color": "#0e7490", "ntat": "l c m l c", "ngoc": "luon can man lau chui", "word_plain": "Luôn cần mẫn lau chùi", "tts_lang": "vi"}, "98": {"stt": "98", "tat": "Đ Đ C B B.", "goc": "Đừng để cho bụi bám.", "color": "#c4481c", "ntat": "d d c b b.", "ngoc": "dung de cho bui bam.", "word_plain": "Đừng để cho bụi bám.", "tts_lang": "vi"}, "99": {"stt": "99", "tat": "B Đ V K C", "goc": "Bồ đề vốn không cội", "color": "#1d6aa8", "ntat": "b d v k c", "ngoc": "bo de von khong coi", "word_plain": "Bồ đề vốn không cội", "tts_lang": "vi"}, "100": {"stt": "100", "tat": "G S C K Đ", "goc": "Gương sáng cũng không đài", "color": "#a8325f", "ntat": "g s c k d", "ngoc": "guong sang cung khong dai", "word_plain": "Gương sáng cũng không đài", "tts_lang": "vi"}, "101": {"stt": "101", "tat": "X N K M V", "goc": "Xưa nay không một vật", "color": "#8a3a9c", "ntat": "x n k m v", "ngoc": "xua nay khong mot vat", "word_plain": "Xưa nay không một vật", "tts_lang": "vi"}, "102": {"stt": "102", "tat": "C N B N Đ?", "goc": "Chỗ nào bụi nhuốm đây?", "color": "#5b4bb0", "ntat": "c n b n d?", "ngoc": "cho nao bui nhuom day?", "word_plain": "Chỗ nào bụi nhuốm đây?", "tts_lang": "vi"}, "103": {"stt": "103", "tat": "T N Đ K K K", "goc": "Thánh nhân đãi kẻ khù khờ", "color": "#0e7490", "ntat": "t n d k k k", "ngoc": "thanh nhan dai ke khu kho", "word_plain": "Thánh nhân đãi kẻ khù khờ", "tts_lang": "vi"}, "104": {"stt": "104", "tat": "B V K N T G I T", "goc": "Bởi vì kẻ ngốc trước giờ ít tham", "color": "#c4481c", "ntat": "b v k n t g i t", "ngoc": "boi vi ke ngoc truoc gio it tham", "word_plain": "Bởi vì kẻ ngốc trước giờ ít tham", "tts_lang": "vi"}, "105": {"stt": "105", "tat": "V M T L L L", "goc": "Việc mình thì lặng lẽ làm", "color": "#1d6aa8", "ntat": "v m t l l l", "ngoc": "viec minh thi lang le lam", "word_plain": "Việc mình thì lặng lẽ làm", "tts_lang": "vi"}, "106": {"stt": "106", "tat": "V N K B K H N N", "goc": "Việc người không biết không ham ngó nhìn", "color": "#a8325f", "ntat": "v n k b k h n n", "ngoc": "viec nguoi khong biet khong ham ngo nhin", "word_plain": "Việc người không biết không ham ngó nhìn", "tts_lang": "vi"}, "107": {"stt": "107", "tat": "D D X D Đ T", "goc": "Dễ dàng xây dựng đức tin", "color": "#8a3a9c", "ntat": "d d x d d t", "ngoc": "de dang xay dung duc tin", "word_plain": "Dễ dàng xây dựng đức tin", "tts_lang": "vi"}, "108": {"stt": "108", "tat": "T T Đ G Đ X Đ T", "goc": "Tâm từ đơn giản để xin đất trời", "color": "#5b4bb0", "ntat": "t t d g d x d t", "ngoc": "tam tu don gian de xin dat troi", "word_plain": "Tâm từ đơn giản để xin đất trời", "tts_lang": "vi"}, "109": {"stt": "109", "tat": "K N I N N L", "goc": "Kẻ ngốc ít nói nên lời", "color": "#0e7490", "ntat": "k n i n n l", "ngoc": "ke ngoc it noi nen loi", "word_plain": "Kẻ ngốc ít nói nên lời", "tts_lang": "vi"}, "110": {"stt": "110", "tat": "C B O U N R C Q", "goc": "Có bao oan uổng nhận rồi cho qua", "color": "#c4481c", "ntat": "c b o u n r c q", "ngoc": "co bao oan uong nhan roi cho qua", "word_plain": "Có bao oan uổng nhận rồi cho qua", "tts_lang": "vi"}, "111": {"stt": "111", "tat": "T N N L P N", "goc": "Tự nhiên nghiệp lực phai nhòa", "color": "#1d6aa8", "ntat": "t n n l p n", "ngoc": "tu nhien nghiep luc phai nhoa", "word_plain": "Tự nhiên nghiệp lực phai nhòa", "tts_lang": "vi"}, "112": {"stt": "112", "tat": "N B L M T L T X", "goc": "Nhẫn ba la mật thế là tự xong", "color": "#a8325f", "ntat": "n b l m t l t x", "ngoc": "nhan ba la mat the la tu xong", "word_plain": "Nhẫn ba la mật thế là tự xong", "tts_lang": "vi"}, "113": {"stt": "113", "tat": "C C T T L V", "goc": "Chẳng cần tu tập lòng vòng", "color": "#8a3a9c", "ntat": "c c t t l v", "ngoc": "chang can tu tap long vong", "word_plain": "Chẳng cần tu tập lòng vòng", "tts_lang": "vi"}, "114": {"stt": "114", "tat": "N T N P S T L H", "goc": "Nhất tâm niệm Phật sáng trong luân hồi", "color": "#5b4bb0", "ntat": "n t n p s t l h", "ngoc": "nhat tam niem phat sang trong luan hoi", "word_plain": "Nhất tâm niệm Phật sáng trong luân hồi", "tts_lang": "vi"}, "115": {"stt": "115", "tat": "K K C I C T", "goc": "Kẻ khờ có ít cái tôi", "color": "#0e7490", "ntat": "k k c i c t", "ngoc": "ke kho co it cai toi", "word_plain": "Kẻ khờ có ít cái tôi", "tts_lang": "vi"}, "116": {"stt": "116", "tat": "D D V N R T M T", "goc": "Dễ dàng vô ngã rửa trôi mộng trần", "color": "#c4481c", "ntat": "d d v n r t m t", "ngoc": "de dang vo nga rua troi mong tran", "word_plain": "Dễ dàng vô ngã rửa trôi mộng trần", "tts_lang": "vi"}, "117": {"stt": "117", "tat": "K K D G T N", "goc": "Kẻ khờ dễ gặp thánh nhân", "color": "#1d6aa8", "ntat": "k k d g t n", "ngoc": "ke kho de gap thanh nhan", "word_plain": "Kẻ khờ dễ gặp thánh nhân", "tts_lang": "vi"}, "118": {"stt": "118", "tat": "N T M Q K G T C", "goc": "Người thông minh quá khó gần trời cao", "color": "#a8325f", "ntat": "n t m q k g t c", "ngoc": "nguoi thong minh qua kho gan troi cao", "word_plain": "Người thông minh quá khó gần trời cao", "tts_lang": "vi"}, "119": {"stt": "119", "tat": "N B G Đ K D Đ", "goc": "Người biết giữ đạo khi danh đến", "color": "#8a3a9c", "ntat": "n b g d k d d", "ngoc": "nguoi biet giu dao khi danh den", "word_plain": "Người biết giữ đạo khi danh đến", "tts_lang": "vi"}, "120": {"stt": "120", "tat": "D M B L, C T Q", "goc": "Danh mới bền lâu, chẳng thoáng qua", "color": "#5b4bb0", "ntat": "d m b l, c t q", "ngoc": "danh moi ben lau, chang thoang qua", "word_plain": "Danh mới bền lâu, chẳng thoáng qua", "tts_lang": "vi"}, "121": {"stt": "121", "tat": "K T G T", "goc": "Khiêm tốn giấu tài", "color": "#0e7490", "ntat": "k t g t", "ngoc": "khiem ton giau tai", "word_plain": "Khiêm tốn giấu tài", "tts_lang": "vi"}, "122": {"stt": "122", "tat": "T H H S", "goc": "Thể hiện hàm súc", "color": "#c4481c", "ntat": "t h h s", "ngoc": "the hien ham suc", "word_plain": "Thể hiện hàm súc", "tts_lang": "vi"}, "123": {"stt": "123", "tat": "G S G B", "goc": "Giữ sạch giữa bẩn", "color": "#1d6aa8", "ntat": "g s g b", "ngoc": "giu sach giua ban", "word_plain": "Giữ sạch giữa bẩn", "tts_lang": "vi"}, "124": {"stt": "124", "tat": "L L L T", "goc": "Lấy lui làm tiến", "color": "#a8325f", "ntat": "l l l t", "ngoc": "lay lui lam tien", "word_plain": "Lấy lui làm tiến", "tts_lang": "vi"}, "125": {"stt": "125", "tat": "L T T G D Đ V V", "goc": "Lòng thênh thang giữa dòng đời vội vã", "color": "#8a3a9c", "ntat": "l t t g d d v v", "ngoc": "long thenh thang giua dong doi voi va", "word_plain": "Lòng thênh thang giữa dòng đời vội vã", "tts_lang": "vi"}, "126": {"stt": "126", "tat": "T A N T T S X V", "goc": "Tâm an nhiên trong thế sự xoay vần", "color": "#5b4bb0", "ntat": "t a n t t s x v", "ngoc": "tam an nhien trong the su xoay van", "word_plain": "Tâm an nhiên trong thế sự xoay vần", "tts_lang": "vi"}, "127": {"stt": "1", "tat": "B X C N G Đ X", "goc": "Bỏ xuống cho nhẹ gánh đường xa", "color": "#0e7490", "ntat": "b x c n g d x", "ngoc": "bo xuong cho nhe ganh duong xa", "word_plain": "Bỏ xuống cho nhẹ gánh đường xa", "tts_lang": "vi"}, "128": {"stt": "2", "tat": "C L Đ H L N A.", "goc": "Cầm lên để hiểu lòng nhân ái.", "color": "#c4481c", "ntat": "c l d h l n a.", "ngoc": "cam len de hieu long nhan ai.", "word_plain": "Cầm lên để hiểu lòng nhân ái.", "tts_lang": "vi"}, "129": {"stt": "3", "tat": "Đ K M G, L T G", "goc": "Đến không mang gì, lòng tựa gió", "color": "#1d6aa8", "ntat": "d k m g, l t g", "ngoc": "den khong mang gi, long tua gio", "word_plain": "Đến không mang gì, lòng tựa gió", "tts_lang": "vi"}, "130": {"stt": "4", "tat": "Đ C G C, B N M", "goc": "Đi chẳng giữ chi, bước như mây", "color": "#a8325f", "ntat": "d c g c, b n m", "ngoc": "di chang giu chi, buoc nhu may", "word_plain": "Đi chẳng giữ chi, bước như mây", "tts_lang": "vi"}, "131": {"stt": "5", "tat": "V Đ T Q, L K V", "goc": "Việc đời trôi qua, lòng không vướng", "color": "#8a3a9c", "ntat": "v d t q, l k v", "ngoc": "viec doi troi qua, long khong vuong", "word_plain": "Việc đời trôi qua, lòng không vướng", "tts_lang": "vi"}, "132": {"stt": "6", "tat": "T T L T, T T T", "goc": "Tâm thái lặng tờ, trí thêm trong", "color": "#5b4bb0", "ntat": "t t l t, t t t", "ngoc": "tam thai lang to, tri them trong", "word_plain": "Tâm thái lặng tờ, trí thêm trong", "tts_lang": "vi"}, "133": {"stt": "7", "tat": "H Đ T, L T R M", "goc": "Hiểu để thương, lòng thêm rộng mở", "color": "#0e7490", "ntat": "h d t, l t r m", "ngoc": "hieu de thuong, long them rong mo", "word_plain": "Hiểu để thương, lòng thêm rộng mở", "tts_lang": "vi"}, "134": {"stt": "8", "tat": "B Đ N, T M T A", "goc": "Buông để nhẹ, trí mãi tinh anh", "color": "#c4481c", "ntat": "b d n, t m t a", "ngoc": "buong de nhe, tri mai tinh anh", "word_plain": "Buông để nhẹ, trí mãi tinh anh", "tts_lang": "vi"}, "135": {"stt": "9", "tat": "V S L T", "goc": "Vô sự là tiên", "color": "#1d6aa8", "ntat": "v s l t", "ngoc": "vo su la tien", "word_plain": "Vô sự là tiên", "tts_lang": "vi"}, "136": {"stt": "10", "tat": "H N L P", "goc": "Hồn nhiên là Phật", "color": "#a8325f", "ntat": "h n l p", "ngoc": "hon nhien la phat", "word_plain": "Hồn nhiên là Phật", "tts_lang": "vi"}, "137": {"stt": "11", "tat": "B M C T, T T T", "goc": "Bớt một chút tham, tâm thanh tịnh", "color": "#8a3a9c", "ntat": "b m c t, t t t", "ngoc": "bot mot chut tham, tam thanh tinh", "word_plain": "Bớt một chút tham, tâm thanh tịnh", "tts_lang": "vi"}, "138": {"stt": "12", "tat": "T M C N, T S N", "goc": "Thêm một chút nhẫn, trí sáng ngời", "color": "#5b4bb0", "ntat": "t m c n, t s n", "ngoc": "them mot chut nhan, tri sang ngoi", "word_plain": "Thêm một chút nhẫn, trí sáng ngời", "tts_lang": "vi"}, "139": {"stt": "13", "tat": "T N C Đ T", "goc": "Thấy người có điểm tốt", "color": "#0e7490", "ntat": "t n c d t", "ngoc": "thay nguoi co diem tot", "word_plain": "Thấy người có điểm tốt", "tts_lang": "vi"}, "140": {"stt": "14", "tat": "C T H H T", "goc": "Chân thành học hỏi theo", "color": "#c4481c", "ntat": "c t h h t", "ngoc": "chan thanh hoc hoi theo", "word_plain": "Chân thành học hỏi theo", "tts_lang": "vi"}, "141": {"stt": "15", "tat": "K T C K Đ", "goc": "Không tranh cũng không đấu", "color": "#1d6aa8", "ntat": "k t c k d", "ngoc": "khong tranh cung khong dau", "word_plain": "Không tranh cũng không đấu", "tts_lang": "vi"}, "142": {"stt": "16", "tat": "Đ Đ Đ H N", "goc": "Đời đẹp đẽ hơn nhiều", "color": "#a8325f", "ntat": "d d d h n", "ngoc": "doi dep de hon nhieu", "word_plain": "Đời đẹp đẽ hơn nhiều", "tts_lang": "vi"}, "143": {"stt": "17", "tat": "T N N Đ M.", "goc": "Thản nhiên nhìn được mất.", "color": "#8a3a9c", "ntat": "t n n d m.", "ngoc": "than nhien nhin duoc mat.", "word_plain": "Thản nhiên nhìn được mất.", "tts_lang": "vi"}, "144": {"stt": "18", "tat": "B L T K C.", "goc": "Bình lặng trước khen chê.", "color": "#5b4bb0", "ntat": "b l t k c.", "ngoc": "binh lang truoc khen che.", "word_plain": "Bình lặng trước khen chê.", "tts_lang": "vi"}, "145": {"stt": "19", "tat": "L N K V B.", "goc": "Lòng này không vướng bận.", "color": "#0e7490", "ntat": "l n k v b.", "ngoc": "long nay khong vuong ban.", "word_plain": "Lòng này không vướng bận.", "tts_lang": "vi"}, "146": {"stt": "20", "tat": "T D Đ T Q.", "goc": "Tiêu dao đời trôi qua.", "color": "#c4481c", "ntat": "t d d t q.", "ngoc": "tieu dao doi troi qua.", "word_plain": "Tiêu dao đời trôi qua.", "tts_lang": "vi"}, "147": {"stt": "21", "tat": "L T M B N.", "goc": "Lùi thêm một bước nhỏ.", "color": "#1d6aa8", "ntat": "l t m b n.", "ngoc": "lui them mot buoc nho.", "word_plain": "Lùi thêm một bước nhỏ.", "tts_lang": "vi"}, "148": {"stt": "22", "tat": "T Đ R M M.", "goc": "Trời đất rộng mênh mang.", "color": "#a8325f", "ntat": "t d r m m.", "ngoc": "troi dat rong menh mang.", "word_plain": "Trời đất rộng mênh mang.", "tts_lang": "vi"}, "149": {"stt": "23", "tat": "T N Đ I L.", "goc": "Thắng người đâu ích lợi.", "color": "#8a3a9c", "ntat": "t n d i l.", "ngoc": "thang nguoi dau ich loi.", "word_plain": "Thắng người đâu ích lợi.", "tts_lang": "vi"}, "150": {"stt": "24", "tat": "T M M V V.", "goc": "Thắng mình mới vẻ vang.", "color": "#5b4bb0", "ntat": "t m m v v.", "ngoc": "thang minh moi ve vang.", "word_plain": "Thắng mình mới vẻ vang.", "tts_lang": "vi"}, "151": {"stt": "25", "tat": "V H N L T,", "goc": "Việc hôm nay làm trọn,", "color": "#0e7490", "ntat": "v h n l t,", "ngoc": "viec hom nay lam tron,", "word_plain": "Việc hôm nay làm trọn,", "tts_lang": "vi"}, "152": {"stt": "26", "tat": "C H Đ N M.", "goc": "Chớ hẹn đến ngày mai.", "color": "#c4481c", "ntat": "c h d n m.", "ngoc": "cho hen den ngay mai.", "word_plain": "Chớ hẹn đến ngày mai.", "tts_lang": "vi"}, "153": {"stt": "27", "tat": "N B G K L,", "goc": "Người biết giữ kỷ luật,", "color": "#1d6aa8", "ntat": "n b g k l,", "ngoc": "nguoi biet giu ky luat,", "word_plain": "Người biết giữ kỷ luật,", "tts_lang": "vi"}, "154": {"stt": "28", "tat": "K S C T T.", "goc": "Không sớm cũng thành tài.", "color": "#a8325f", "ntat": "k s c t t.", "ngoc": "khong som cung thanh tai.", "word_plain": "Không sớm cũng thành tài.", "tts_lang": "vi"}, "155": {"stt": "29", "tat": "M N T M B,", "goc": "Mỗi ngày thêm một bước,", "color": "#8a3a9c", "ntat": "m n t m b,", "ngoc": "moi ngay them mot buoc,", "word_plain": "Mỗi ngày thêm một bước,", "tts_lang": "vi"}, "156": {"stt": "30", "tat": "N T H Đ D.", "goc": "Năm tháng hóa đường dài.", "color": "#5b4bb0", "ntat": "n t h d d.", "ngoc": "nam thang hoa duong dai.", "word_plain": "Năm tháng hóa đường dài.", "tts_lang": "vi"}, "157": {"stt": "31", "tat": "C S Đ T H,", "goc": "Chẳng so đo thiên hạ,", "color": "#0e7490", "ntat": "c s d t h,", "ngoc": "chang so do thien ha,", "word_plain": "Chẳng so đo thiên hạ,", "tts_lang": "vi"}, "158": {"stt": "32", "tat": "C C T C T.", "goc": "Chỉ cần thắng chính ta.", "color": "#c4481c", "ntat": "c c t c t.", "ngoc": "chi can thang chinh ta.", "word_plain": "Chỉ cần thắng chính ta.", "tts_lang": "vi"}, "159": {"stt": "33", "tat": "D N T N G,", "goc": "Danh nhiều thêm nặng gánh,", "color": "#1d6aa8", "ntat": "d n t n g,", "ngoc": "danh nhieu them nang ganh,", "word_plain": "Danh nhiều thêm nặng gánh,", "tts_lang": "vi"}, "160": {"stt": "34", "tat": "L L L Ư P.", "goc": "Lợi lớn lắm ưu phiền.", "color": "#a8325f", "ntat": "l l l u p.", "ngoc": "loi lon lam uu phien.", "word_plain": "Lợi lớn lắm ưu phiền.", "tts_lang": "vi"}, "161": {"stt": "35", "tat": "B Đ L T T,", "goc": "Biết đủ lòng thanh thản,", "color": "#8a3a9c", "ntat": "b d l t t,", "ngoc": "biet du long thanh than,", "word_plain": "Biết đủ lòng thanh thản,", "tts_lang": "vi"}, "162": {"stt": "36", "tat": "N N C B Y.", "goc": "Ngày nào cũng bình yên.", "color": "#5b4bb0", "ntat": "n n c b y.", "ngoc": "ngay nao cung binh yen.", "word_plain": "Ngày nào cũng bình yên.", "tts_lang": "vi"}, "163": {"stt": "37", "tat": "S R B N L,", "goc": "Sai rồi biết nhận lỗi,", "color": "#0e7490", "ntat": "s r b n l,", "ngoc": "sai roi biet nhan loi,", "word_plain": "Sai rồi biết nhận lỗi,", "tts_lang": "vi"}, "164": {"stt": "38", "tat": "C M M C N.", "goc": "Chẳng mất mặt chút nào.", "color": "#c4481c", "ntat": "c m m c n.", "ngoc": "chang mat mat chut nao.", "word_plain": "Chẳng mất mặt chút nào.", "tts_lang": "vi"}, "165": {"stt": "39", "tat": "B S M S Đ,", "goc": "Biết sai mà sửa đổi,", "color": "#1d6aa8", "ntat": "b s m s d,", "ngoc": "biet sai ma sua doi,", "word_plain": "Biết sai mà sửa đổi,", "tts_lang": "vi"}, "166": {"stt": "40", "tat": "M Đ B A H.", "goc": "Mới đáng bậc anh hào.", "color": "#a8325f", "ntat": "m d b a h.", "ngoc": "moi dang bac anh hao.", "word_plain": "Mới đáng bậc anh hào.", "tts_lang": "vi"}, "167": {"stt": "41", "tat": "C C Đ B L,", "goc": "Chẳng có đời bình lặng,", "color": "#8a3a9c", "ntat": "c c d b l,", "ngoc": "chang co doi binh lang,", "word_plain": "Chẳng có đời bình lặng,", "tts_lang": "vi"}, "168": {"stt": "42", "tat": "C C N B Y.", "goc": "Chỉ có người bình yên.", "color": "#5b4bb0", "ntat": "c c n b y.", "ngoc": "chi co nguoi binh yen.", "word_plain": "Chỉ có người bình yên.", "tts_lang": "vi"}, "169": {"stt": "43", "tat": "L B B L L,", "goc": "Lòng buông bỏ lo lắng,", "color": "#0e7490", "ntat": "l b b l l,", "ngoc": "long buong bo lo lang,", "word_plain": "Lòng buông bỏ lo lắng,", "tts_lang": "vi"}, "170": {"stt": "44", "tat": "T A C M P.", "goc": "Tâm ai chẳng muộn phiền.", "color": "#c4481c", "ntat": "t a c m p.", "ngoc": "tam ai chang muon phien.", "word_plain": "Tâm ai chẳng muộn phiền.", "tts_lang": "vi"}, "171": {"stt": "45", "tat": "N S C G B,", "goc": "Người sai chớ ghét bỏ,", "color": "#1d6aa8", "ntat": "n s c g b,", "ngoc": "nguoi sai cho ghet bo,", "word_plain": "Người sai chớ ghét bỏ,", "tts_lang": "vi"}, "172": {"stt": "46", "tat": "A C L S L.", "goc": "Ai chẳng lúc sai lầm.", "color": "#a8325f", "ntat": "a c l s l.", "ngoc": "ai chang luc sai lam.", "word_plain": "Ai chẳng lúc sai lầm.", "tts_lang": "vi"}, "173": {"stt": "47", "tat": "B D T M C,", "goc": "Bao dung thêm một chút,", "color": "#8a3a9c", "ntat": "b d t m c,", "ngoc": "bao dung them mot chut,", "word_plain": "Bao dung thêm một chút,", "tts_lang": "vi"}, "174": {"stt": "48", "tat": "Đ N T K M.", "goc": "Đời nhẹ tựa khói mây.", "color": "#5b4bb0", "ntat": "d n t k m.", "ngoc": "doi nhe tua khoi may.", "word_plain": "Đời nhẹ tựa khói mây.", "tts_lang": "vi"}, "175": {"stt": "49", "tat": "Đ D Đ Đ N,", "goc": "Đường dài đâu đáng ngại,", "color": "#0e7490", "ntat": "d d d d n,", "ngoc": "duong dai dau dang ngai,", "word_plain": "Đường dài đâu đáng ngại,", "tts_lang": "vi"}, "176": {"stt": "50", "tat": "C S M D C.", "goc": "Chỉ sợ muốn dừng chân.", "color": "#c4481c", "ntat": "c s m d c.", "ngoc": "chi so muon dung chan.", "word_plain": "Chỉ sợ muốn dừng chân.", "tts_lang": "vi"}, "177": {"stt": "51", "tat": "H H R C G,", "goc": "Học hoài rồi cũng giỏi,", "color": "#1d6aa8", "ntat": "h h r c g,", "ngoc": "hoc hoai roi cung gioi,", "word_plain": "Học hoài rồi cũng giỏi,", "tts_lang": "vi"}, "178": {"stt": "52", "tat": "L B T T C.", "goc": "Lòng bền tự thành công.", "color": "#a8325f", "ntat": "l b t t c.", "ngoc": "long ben tu thanh cong.", "word_plain": "Lòng bền tự thành công.", "tts_lang": "vi"}, "179": {"stt": "53", "tat": "M T T C L,", "goc": "Mang trong tâm chí lớn,", "color": "#8a3a9c", "ntat": "m t t c l,", "ngoc": "mang trong tam chi lon,", "word_plain": "Mang trong tâm chí lớn,", "tts_lang": "vi"}, "180": {"stt": "54", "tat": "B T B V V.", "goc": "Bước từng bước vững vàng.", "color": "#5b4bb0", "ntat": "b t b v v.", "ngoc": "buoc tung buoc vung vang.", "word_plain": "Bước từng bước vững vàng.", "tts_lang": "vi"}, "181": {"stt": "55", "tat": "H N C G H,", "goc": "Hôm nay chăm gieo hạt,", "color": "#0e7490", "ntat": "h n c g h,", "ngoc": "hom nay cham gieo hat,", "word_plain": "Hôm nay chăm gieo hạt,", "tts_lang": "vi"}, "182": {"stt": "56", "tat": "N M G H H.", "goc": "Ngày mai gặt huy hoàng.", "color": "#c4481c", "ntat": "n m g h h.", "ngoc": "ngay mai gat huy hoang.", "word_plain": "Ngày mai gặt huy hoàng.", "tts_lang": "vi"}};
   const TOTAL_COUNT = Object.keys(PAIRS).length;
-  const TTS_LANG = 'vi';
 
   let currentSection = 0;
   let currentPage = 0;
   let activeId = null;
+  let searchTimer = null;
   // viewMode: 'normal' (phan trang binh thuong) | 'search' | 'mark' (loc cau
   // danh dau chua nam vung). Chi 1 trong 3 che do duoc bat tai 1 thoi diem.
   let viewMode = 'normal';
-  let markedIds = new Set();
-  try {
-    const savedMarks = JSON.parse(localStorage.getItem('viettatMarked') || '[]');
-    markedIds = new Set(savedMarks.map(x => parseInt(x, 10)));
-  } catch (e) {}
+  let shownCount = 0;
 
+  // Section chua tung cau (de hien ten sheet khi tim kiem).
+  const SECTION_OF = {};
+  SECTIONS.forEach((sec, si) => sec.pages.forEach(pg => pg.ids.forEach(id => { SECTION_OF[id] = si; })));
+
+  // Danh dau duoc luu theo NOI DUNG cau goc, khong theo so thu tu: them hay
+  // doi cho dong trong Excel khong lam dau nhay sang cau khac.
+  const MARK_STORE = 'viettatMarkedKeys';
+
+  function markKey(id) {
+    const p = PAIRS[id];
+    return p.word_plain;
+  }
+
+  function readMarkKeys() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(MARK_STORE) || '[]');
+      return new Set(Array.isArray(saved) ? saved : []);
+    } catch (e) { return new Set(); }
+  }
+
+  const markedIds = new Set();
+  // Cac cau trung y het nhau (vd lap lai o 2 sheet) dung chung 1 dau.
+  const IDS_BY_KEY = new Map();
+  Object.keys(PAIRS).forEach(x => {
+    const id = parseInt(x, 10);
+    const key = markKey(id);
+    if (!IDS_BY_KEY.has(key)) IDS_BY_KEY.set(key, []);
+    IDS_BY_KEY.get(key).push(id);
+  });
+  readMarkKeys().forEach(key => (IDS_BY_KEY.get(key) || []).forEach(id => markedIds.add(id)));
+
+  // Sau khi doi trang: neu da cuon qua thi quay ve dau danh sach (khong ve
+  // tan heading, de khoi phai cuon qua no moi lan). Khong hieu ung cuon.
   function scrollToTop() {
-    if (document.activeElement && document.activeElement.blur) {
-      document.activeElement.blur();
+    // Bo focus khoi nut/select vua bam de trinh duyet mobile khong tu cuon
+    // theo phan tu dang focus (co the ghi de len vi tri ta vua dat).
+    const active = document.activeElement;
+    if (active && active.blur && active.type !== 'search') active.blur();
+    const top = document.getElementById('mainContent').getBoundingClientRect().top + window.scrollY - 72;
+    if (window.scrollY > top) window.scrollTo(0, Math.max(0, top));
+  }
+
+  // Chieu sap xep: true = cau o cuoi sheet Excel hien dau tien (mac dinh).
+  let sortDesc = false;
+  try { sortDesc = localStorage.getItem('viettatSort') === 'desc'; } catch (e) {}
+
+  function sortIds(ids) {
+    return ids.sort((a, b) => sortDesc ? b - a : a - b);
+  }
+
+  function updateSortButton() {
+    const btn = document.getElementById('sortBtn');
+    btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+      (sortDesc ? 'M7 4v16M3 16l4 4 4-4' : 'M7 20V4M3 8l4-4 4 4') + 'M14 6h7M14 12h5M14 18h3"/></svg>' +
+      (sortDesc ? 'Từ cuối lên' : 'Từ đầu xuống');
+    btn.title = sortDesc
+      ? 'Câu ở cuối file Excel đang hiện đầu tiên. Bấm để về thứ tự gốc'
+      : 'Đang theo thứ tự gốc trong Excel. Bấm để đưa câu cuối file lên đầu';
+  }
+
+  function toggleSort() {
+    sortDesc = !sortDesc;
+    try { localStorage.setItem('viettatSort', sortDesc ? 'desc' : 'asc'); } catch (e) {}
+    updateSortButton();
+    currentPage = 0;
+    if (viewMode === 'search') {
+      runSearch(document.getElementById('searchInput').value);
+    } else if (viewMode === 'mark') {
+      applyMarkFilter();
+    } else {
+      gotoPage(0);
     }
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-    window.scrollTo(0, 0);
+  }
+
+  function pagesOf(si) {
+    return sortDesc ? SECTIONS[si].pages_desc : SECTIONS[si].pages;
   }
 
   function currentPages() {
-    return SECTIONS[currentSection].pages;
+    return pagesOf(currentSection);
+  }
+
+  // Gom cac trang cung chu de: [{name, count, pages: [so trang...]}]. Sheet
+  // khong co chu de thi thanh 1 nhom duy nhat co name rong.
+  function topicGroups(si) {
+    const groups = [];
+    pagesOf(si).forEach((pg, pi) => {
+      let g = groups[groups.length - 1];
+      if (!g || g.name !== pg.topic) {
+        g = { name: pg.topic, count: 0, pages: [] };
+        groups.push(g);
+      }
+      g.pages.push(pi);
+      g.count += pg.ids.length;
+    });
+    return groups;
+  }
+
+  function currentGroup() {
+    return topicGroups(currentSection).find(g => g.pages.includes(currentPage));
+  }
+
+  // Ten goi cua 1 trang khi dung canh trang dang xem: cung chu de thi chi can
+  // khoang cau, khac chu de thi dung ten chu de.
+  function pageName(pi) {
+    const pg = currentPages()[pi];
+    return pg.topic && pg.topic !== currentPages()[currentPage].topic ? pg.topic : pg.label;
+  }
+
+  function sectionCount(si) {
+    return SECTIONS[si].pages.reduce((n, pg) => n + pg.ids.length, 0);
   }
 
   function normalizeSearch(str) {
     return str
-      .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+      .replace(/\u0111/g, 'd').replace(/\u0110/g, 'D')
       .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
+      .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .replace(/\s+/g, ' ')
       .trim();
   }
 
+  // HTML cua 1 mat cau (da escape san o phia Python).
+  function sideHtml(side, p) {
+    return p[side];
+  }
+
   function makeItem(side, id) {
     const p = PAIRS[id];
     const div = document.createElement('div');
-    div.className = 'item';
+    div.className = 'item side-' + side;
     div.id = side + '-' + id;
-    div.dataset.pair = id;
-    div.dataset.color = p.color;
     div.tabIndex = 0;
     const sttSpan = document.createElement('span');
     sttSpan.className = 'stt';
     sttSpan.textContent = p.stt;
     const txtSpan = document.createElement('span');
     txtSpan.className = 'txt';
-    // p.goc / p.tat la HTML da escape san o phia Python (p.goc co the chua
-    // <strong> giu dinh dang in dam tu Excel) -> gan qua innerHTML.
-    txtSpan.innerHTML = side === 'goc' ? p.goc : p.tat;
+    txtSpan.innerHTML = sideHtml(side, p);
+    div.appendChild(sttSpan);
+    div.appendChild(txtSpan);
 
+    if (side === 'goc' && p.tts_lang && p.word_plain) {
+      // Nut phat am (Google TTS), chi co o cau goc.
+      const speakBtn = document.createElement('button');
+      speakBtn.type = 'button';
+      speakBtn.className = 'speak-btn';
+      speakBtn.title = 'Nghe phát âm (Google, cần Internet)';
+      speakBtn.setAttribute('aria-label', 'Nghe phát âm');
+      speakBtn.innerHTML = ICON_SPEAKER;
+      speakBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playTTS(p.word_plain, p.tts_lang, speakBtn);
+      });
+      div.appendChild(speakBtn);
+    }
     const markBtn = document.createElement('button');
     markBtn.type = 'button';
     markBtn.className = 'mark-btn' + (markedIds.has(id) ? ' marked' : '');
-    markBtn.title = 'Danh dau cau chua nam vung';
+    markBtn.title = 'Đánh dấu câu chưa nắm vững';
+    markBtn.setAttribute('aria-label', markBtn.title);
+    markBtn.setAttribute('aria-pressed', String(markedIds.has(id)));
     markBtn.innerHTML = ICON_CHECK;
     markBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       toggleMark(id);
     });
-
-    div.appendChild(sttSpan);
-    div.appendChild(txtSpan);
-
-    // Nut phat am - CHI hien o cot Cau goc (viet tat khong doc duoc thanh
-    // cau), dung Google Translate TTS (can Internet).
-    if (side === 'goc' && p.word_plain) {
-      const speakBtn = document.createElement('button');
-      speakBtn.type = 'button';
-      speakBtn.className = 'speak-btn';
-      speakBtn.title = 'Nghe doc cau goc (Google, can Internet)';
-      speakBtn.innerHTML = ICON_SPEAKER;
-      speakBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        speak(p.word_plain, speakBtn);
-      });
-      div.appendChild(speakBtn);
-    }
-
     div.appendChild(markBtn);
+
     div.addEventListener('click', () => highlightPair(id, div));
-    div.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') highlightPair(id, div);
+    div.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target === div) highlightPair(id, div);
     });
     return div;
   }
 
-  function renderColumns(tatIds, gocIds) {
-    const tatCol = document.getElementById('tatCol');
-    const gocCol = document.getElementById('gocCol');
-    tatCol.innerHTML = '';
-    gocCol.innerHTML = '';
-    activeId = null;
-
-    if (tatIds.length === 0) {
-      tatCol.innerHTML = '<div class="empty">Khong co cau nao phu hop.</div>';
-      gocCol.innerHTML = '<div class="empty">Khong co cau nao phu hop.</div>';
+  // Danh sach cau, moi cap 1 hang. query: tu can to mau (khi tim kiem).
+  function renderPairs(ids, query) {
+    const list = document.getElementById('pairList');
+    list.innerHTML = '';
+    clearHighlight();
+    shownCount = ids.length;
+    if (ids.length === 0) {
+      list.innerHTML = '<div class="empty">' + (viewMode === 'mark'
+        ? 'Chưa có câu nào được đánh dấu. Bấm ô vuông cạnh một câu để thêm vào đây.'
+        : 'Không có câu nào phù hợp.') + '</div>';
       return;
     }
-    tatIds.forEach(id => tatCol.appendChild(makeItem('tat', id)));
-    gocIds.forEach(id => gocCol.appendChild(makeItem('goc', id)));
+    const showTag = viewMode !== 'normal' && SECTIONS.length > 1;
+    let lastSection = -1;
+    const frag = document.createDocumentFragment();
+    ids.forEach(id => {
+      const row = document.createElement('div');
+      row.className = 'pair';
+      // Ghi ten sheet 1 lan cho moi cum cau lien tiep cung sheet.
+      if (showTag && SECTION_OF[id] !== lastSection) {
+        lastSection = SECTION_OF[id];
+        ['side-tat', 'side-goc'].forEach(cls => {
+          const tag = document.createElement('div');
+          tag.className = 'pair-tag ' + cls;
+          tag.textContent = SECTIONS[lastSection].title;
+          row.appendChild(tag);
+        });
+      }
+      ['tat', 'goc'].forEach(side => {
+        const item = makeItem(side, id);
+        if (query) {
+          markMatches(item.querySelector('.txt'), query);
+        }
+        row.appendChild(item);
+      });
+      frag.appendChild(row);
+    });
+    list.appendChild(frag);
   }
 
+  // To mau cac doan khop voi tu tim (bo qua dau, hoa/thuong), ke ca khi doan
+  // khop nam vat qua the <strong>.
+  function markMatches(root, query) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    let text = '';
+    const pos = [];  // pos[i] = [node thu may, vi tri trong node] cua text[i]
+    nodes.forEach((node, ni) => {
+      for (let i = 0; i < node.data.length; i++) {
+        const raw = node.data[i];
+        let out = /\s/.test(raw) ? ' ' : normalizeSearch(raw);
+        if (out === ' ' && text.endsWith(' ')) out = '';
+        for (const ch of out.split('')) { text += ch; pos.push([ni, i]); }
+      }
+    });
+    const hits = nodes.map(() => new Set());
+    for (let at = text.indexOf(query); at !== -1; at = text.indexOf(query, at + query.length)) {
+      for (let i = at; i < at + query.length; i++) hits[pos[i][0]].add(pos[i][1]);
+    }
+    nodes.forEach((node, ni) => {
+      if (!hits[ni].size) return;
+      const frag = document.createDocumentFragment();
+      let i = 0;
+      while (i < node.data.length) {
+        const on = hits[ni].has(i);
+        let j = i;
+        while (j < node.data.length && hits[ni].has(j) === on) j++;
+        const part = document.createTextNode(node.data.slice(i, j));
+        if (on) {
+          const m = document.createElement('mark');
+          m.appendChild(part);
+          frag.appendChild(m);
+        } else {
+          frag.appendChild(part);
+        }
+        i = j;
+      }
+      node.replaceWith(frag);
+    });
+  }
+
+  function navButton(cls, name, count, active, onClick) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nav-row ' + cls + (active ? ' active' : '');
+    if (active) btn.setAttribute('aria-current', 'true');
+    const label = document.createElement('span');
+    label.className = 'nav-name';
+    label.textContent = name;
+    btn.appendChild(label);
+    if (count !== null) {
+      const num = document.createElement('span');
+      num.className = 'nav-count';
+      num.textContent = count;
+      num.title = count + ' câu';
+      btn.appendChild(num);
+    }
+    btn.onclick = onClick;
+    return btn;
+  }
+
+  // Muc luc: section > chu de (kem so cau) > cac phan. Chi mo section va chu
+  // de dang xem; khi loc thi hien chu de khop o moi section.
   function renderSectionList() {
     const sidebar = document.getElementById('sidebar');
-    const toggleBtn = document.getElementById('sidebarToggleBtn');
     const list = document.getElementById('sectionList');
+    const filter = document.getElementById('navFilter');
+    const usable = SECTIONS.length > 1 || currentPages().length > 1;
+    sidebar.style.display = usable ? '' : 'none';
+    document.getElementById('sidebarToggleBtn').style.display = usable ? '' : 'none';
+    document.getElementById('viewTitle').disabled = !usable;
+    if (!usable) return;
+
+    filter.hidden = !SECTIONS.some((sec, si) => topicGroups(si).length > 8);
+    const query = normalizeSearch(filter.value);
+    const keepScroll = sidebar.scrollTop;
     list.innerHTML = '';
 
-    const hasMultipleSections = SECTIONS.length > 1;
-    const hasAnyTopics = SECTIONS.some(sec => sec.has_topic);
-    if (!hasMultipleSections && !hasAnyTopics) {
-      sidebar.style.display = 'none';
-      toggleBtn.style.display = 'none';
-      return;
-    }
-    sidebar.style.display = '';
-    toggleBtn.style.display = '';
-
     SECTIONS.forEach((sec, si) => {
-      const group = document.createElement('div');
-      group.className = 'section-group';
-
-      if (hasMultipleSections) {
-        const btn = document.createElement('button');
-        btn.textContent = sec.title;
-        btn.className = 'section-item';
-        btn.classList.toggle('active', si === currentSection);
-        btn.onclick = () => gotoSection(si);
-        group.appendChild(btn);
+      const isCurrent = si === currentSection;
+      let groups = topicGroups(si);
+      if (query) {
+        groups = groups.filter(g => normalizeSearch(g.name).includes(query));
+        if (!groups.length) return;
       }
-
-      // Danh sach chu de cua section, hien nhu 1 sub-menu ngay duoi ten
-      // section (chi hien cho section dang duoc chon, va chi khi section
-      // co cot Chu de thuc su - tranh liet ke hang chuc trang STT vo nghia).
-      if (sec.has_topic && sec.pages.length > 1 && si === currentSection) {
+      const box = document.createElement('div');
+      box.className = 'section-group';
+      if (SECTIONS.length > 1) {
+        box.appendChild(navButton('section-item', sec.title, sectionCount(si), isCurrent, () => {
+          openPage(si, 0);
+          // Sheet co nhieu chu de thi de muc luc mo de chon tiep.
+          if (topicGroups(si).length < 2) closeDrawer();
+        }));
+      }
+      if (isCurrent || query) {
         const sub = document.createElement('div');
         sub.className = 'topic-list';
-        sec.pages.forEach((pg, pi) => {
-          const tbtn = document.createElement('button');
-          tbtn.textContent = pg.label;
-          tbtn.className = 'topic-item';
-          tbtn.classList.toggle('active', pi === currentPage);
-          tbtn.onclick = () => {
-            gotoPage(pi);
-            document.getElementById('sidebar').classList.add('collapsed');
-          };
-          sub.appendChild(tbtn);
+        groups.forEach(g => {
+          const open = isCurrent && g.pages.includes(currentPage);
+          const multi = g.pages.length > 1;
+          if (g.name) {
+            const btn = navButton('topic-item', g.name, g.count, open, () => {
+              filter.value = '';
+              openPage(si, g.pages[0]);
+              if (!multi || open) closeDrawer();
+            });
+            if (multi) {
+              btn.setAttribute('aria-expanded', String(open));
+              btn.insertAdjacentHTML('afterbegin',
+                '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>');
+            }
+            sub.appendChild(btn);
+          }
+          if (multi && open) {
+            const parts = document.createElement('div');
+            if (g.name) parts.className = 'part-list';
+            g.pages.forEach(pi => {
+              parts.appendChild(navButton('part-item', pagesOf(si)[pi].label, null, pi === currentPage, () => {
+                openPage(si, pi);
+                closeDrawer();
+              }));
+            });
+            sub.appendChild(parts);
+          }
         });
-        group.appendChild(sub);
+        if (sub.children.length) box.appendChild(sub);
       }
-
-      list.appendChild(group);
+      list.appendChild(box);
     });
+    if (!list.children.length) list.innerHTML = '<div class="nav-none">Không có chủ đề nào khớp.</div>';
+    sidebar.scrollTop = keepScroll;
+    if (!query) showActiveInSidebar();
+  }
+
+  // Cuon muc luc toi muc dang xem (chi cuon ben trong muc luc).
+  function showActiveInSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const actives = sidebar.querySelectorAll('.nav-row.active');
+    const el = actives[actives.length - 1];
+    if (!el || !el.offsetParent) return;
+    const a = el.getBoundingClientRect();
+    const b = sidebar.getBoundingClientRect();
+    if (a.top < b.top + 110 || a.bottom > b.bottom - 20) {
+      sidebar.scrollTop += a.top - b.top - b.height / 2;
+    }
+  }
+
+  const SMALL_SCREEN = window.matchMedia('(max-width: 640px)');
+
+  function setSidebar(open) {
+    document.getElementById('sidebar').classList.toggle('collapsed', !open);
+    document.getElementById('sidebarToggleBtn').setAttribute('aria-expanded', String(open));
+    if (open) showActiveInSidebar();
   }
 
   function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('collapsed');
+    const open = document.getElementById('sidebar').classList.contains('collapsed');
+    setSidebar(open);
+    if (!SMALL_SCREEN.matches) {
+      try { localStorage.setItem('viettatSidebar', open ? '1' : '0'); } catch (e) {}
+    }
+  }
+
+  function openNavigator() {
+    setSidebar(true);
+  }
+
+  // Tren dien thoai muc luc noi de len trang, chon xong thi dong lai.
+  function closeDrawer() {
+    if (SMALL_SCREEN.matches) setSidebar(false);
+  }
+
+  document.addEventListener('click', (e) => {
+    const inside = e.composedPath().some(el =>
+      ['sidebar', 'sidebarToggleBtn', 'viewTitle'].includes(el.id));
+    if (!inside) closeDrawer();
+  });
+
+  function resetFilter() {
+    clearTimeout(searchTimer);
+    viewMode = 'normal';
+    document.getElementById('searchInput').value = '';
+    setMarkFilterActive(false);
+  }
+
+  function openPage(si, pi) {
+    if (si < 0 || si >= SECTIONS.length) return;
+    currentSection = si;
+    resetFilter();
+    gotoPage(pi);
   }
 
   function gotoSection(index) {
-    if (index < 0 || index >= SECTIONS.length) return;
-    currentSection = index;
-    currentPage = 0;
-    viewMode = 'normal';
-    document.getElementById('searchInput').value = '';
-    document.getElementById('markFilterBtn').classList.remove('active');
-    renderSectionList();
-    document.getElementById('sidebar').classList.add('collapsed');
-    const pg = currentPages()[currentPage];
-    renderColumns(pg.ids, pg.ids);
-    renderPager();
-    updateFooter();
-    scrollToTop();
+    openPage(index, 0);
   }
 
-  function fillPagerControls(toolbarId, selectId, prevId, nextId, pages) {
-    const toolbar = document.getElementById(toolbarId);
-    if (pages.length <= 1) {
-      toolbar.style.display = 'none';
-      return;
-    }
-    toolbar.style.display = viewMode !== 'normal' ? 'none' : 'flex';
-    const select = document.getElementById(selectId);
-    select.innerHTML = '';
-    pages.forEach((pg, i) => {
-      const opt = document.createElement('option');
-      opt.value = i;
-      opt.textContent = pg.label;
-      select.appendChild(opt);
-    });
-    select.value = currentPage;
-    document.getElementById(prevId).disabled = currentPage === 0;
-    document.getElementById(nextId).disabled = currentPage === pages.length - 1;
+  // Nho section + trang dang xem, rieng cho tung file HTML.
+  const POS_STORE = 'viettatPos:' + location.pathname;
+
+  function savePosition() {
+    const pos = {
+      section: SECTIONS[currentSection].title,
+      page: currentPage,
+      topic: currentPages()[currentPage].topic,
+      label: currentPages()[currentPage].label,
+    };
+    try { localStorage.setItem(POS_STORE, JSON.stringify(pos)); } catch (e) {}
+  }
+
+  function restorePosition() {
+    let pos = null;
+    try { pos = JSON.parse(localStorage.getItem(POS_STORE)); } catch (e) {}
+    const si = pos ? SECTIONS.findIndex(sec => sec.title === pos.section) : -1;
+    if (si === -1) return;
+    currentSection = si;
+    // Uu tien dung chu de + khoang cau, roi den chu de, roi trang gan nhat
+    // (file Excel co the da duoc them/bot cau).
+    const pages = currentPages();
+    let pi = pages.findIndex(pg => pg.topic === pos.topic && pg.label === pos.label);
+    if (pi === -1 && pos.topic) pi = pages.findIndex(pg => pg.topic === pos.topic);
+    currentPage = pi !== -1 ? pi : Math.max(0, Math.min(pos.page || 0, pages.length - 1));
   }
 
   function renderPager() {
     const pages = currentPages();
-    fillPagerControls('pagerToolbar', 'pageSelect', 'prevBtn', 'nextBtn', pages);
-    fillPagerControls('pagerToolbarBottom', 'pageSelectBottom', 'prevBtnBottom', 'nextBtnBottom', pages);
+    const show = viewMode === 'normal' && pages.length > 1;
+    document.getElementById('viewArrows').hidden = !show;
+    document.getElementById('pagerToolbarBottom').style.display = show ? 'flex' : 'none';
+    if (!show) return;
+    [['prevBtn', currentPage - 1, 'Trang trước'], ['nextBtn', currentPage + 1, 'Trang sau']].forEach(([id, pi, text]) => {
+      const btn = document.getElementById(id);
+      const bottom = document.getElementById(id + 'Bottom');
+      const exists = pi >= 0 && pi < pages.length;
+      const label = exists ? text + ': ' + pageName(pi) : text;
+      btn.disabled = !exists;
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+      bottom.hidden = !exists;
+      if (!exists) return;
+      bottom.textContent = id === 'prevBtn' ? '\u2190 ' + pageName(pi) : pageName(pi) + ' \u2192';
+      bottom.setAttribute('aria-label', label);
+    });
   }
 
+  // Tieu de danh sach (dang xem chu de nao / ket qua tim kiem / cau danh dau).
   function updateFooter() {
-    const footer = document.getElementById('footerInfo');
     const pages = currentPages();
+    const group = currentGroup();
+    const section = SECTIONS[currentSection].title;
+    let name = group.name || section;
+    let sub = [];
     if (viewMode === 'search') {
-      const input = document.getElementById('searchInput');
-      const shown = document.querySelectorAll('#tatCol .item').length;
-      footer.textContent = shown + ' / ' + TOTAL_COUNT + ' cau phu hop voi "' + input.value.trim() + '"';
+      name = 'Kết quả tìm kiếm';
+      sub = [shownCount + ' / ' + TOTAL_COUNT + ' câu khớp với "' + document.getElementById('searchInput').value.trim() + '"'];
     } else if (viewMode === 'mark') {
-      const shown = document.querySelectorAll('#tatCol .item').length;
-      footer.textContent = shown + ' cau dang danh dau chua nam vung (trong tong so ' + TOTAL_COUNT + ' cau)';
+      name = 'Câu chưa nắm vững';
+      sub = [shownCount + ' / ' + TOTAL_COUNT + ' câu'];
     } else {
-      footer.textContent = TOTAL_COUNT + ' cap cau' +
-        (SECTIONS.length > 1 ? ' · section "' + SECTIONS[currentSection].title + '"' : '') +
-        (pages.length > 1 ? ' · trang ' + (currentPage + 1) + '/' + pages.length : '') +
-        ' · click hoac nhan Enter tren mot cau de ghep cap';
+      if (group.name && SECTIONS.length > 1) sub.push(section);
+      sub.push(group.pages.length > 1
+        ? pages[currentPage].label + ' trong ' + group.count + ' câu'
+        : group.count + ' câu');
     }
+    document.getElementById('viewName').textContent = name;
+    document.getElementById('viewSub').textContent = sub.join(' · ');
+    document.getElementById('clearMarksBtn').hidden = viewMode !== 'mark' || markedIds.size === 0;
+    document.getElementById('footerInfo').textContent = 'Nhấn vào một câu để tô sáng cả cặp' +
+      (viewMode === 'normal' && pages.length > 1 ? ' · Trang ' + (currentPage + 1) + '/' + pages.length : '');
   }
 
   function gotoPage(index) {
     const pages = currentPages();
     if (index < 0 || index >= pages.length) return;
     currentPage = index;
-    const pg = pages[currentPage];
-    renderColumns(pg.ids, pg.ids);
+    renderPairs(pages[currentPage].ids);
     renderPager();
     renderSectionList();
     updateFooter();
+    savePosition();
     scrollToTop();
   }
 
   function runSearch(query) {
     const norm = normalizeSearch(query);
+    setMarkFilterActive(false);
     if (!norm) {
       viewMode = 'normal';
-      renderSectionList();
-      renderPager();
       gotoPage(currentPage);
       return;
     }
     viewMode = 'search';
-    document.getElementById('markFilterBtn').classList.remove('active');
-    const matched = Object.keys(PAIRS)
-      .filter(id => PAIRS[id].ngoc.includes(norm) || PAIRS[id].ntat.includes(norm))
-      .map(id => parseInt(id, 10))
-      .sort((a, b) => a - b);
-    renderSectionList();
+    const matched = sortIds(Object.keys(PAIRS)
+      .filter(id => PAIRS[id].ntat.includes(norm) || PAIRS[id].ngoc.includes(norm))
+      .map(id => parseInt(id, 10)));
     renderPager();
-    renderColumns(matched, matched);
+    renderPairs(matched, norm);
     updateFooter();
+    scrollToTop();
   }
 
-  function saveMarked() {
-    try { localStorage.setItem('viettatMarked', JSON.stringify([...markedIds])); } catch (e) {}
+  // Doc lai bo nho truoc khi ghi, de giu dau cua cac file HTML/tab khac.
+  function saveMarks(ids, on) {
+    const keys = readMarkKeys();
+    ids.forEach(id => { on ? keys.add(markKey(id)) : keys.delete(markKey(id)); });
+    try { localStorage.setItem(MARK_STORE, JSON.stringify([...keys])); } catch (e) {}
   }
 
   function updateMarkCount() {
@@ -727,61 +1631,57 @@
   }
 
   function updateMarkButtons(id) {
-    const marked = markedIds.has(id);
-    ['tat', 'goc'].forEach(side => {
-      const el = document.getElementById(side + '-' + id);
-      if (!el) return;
+    allItems(id).forEach(el => {
       const btn = el.querySelector('.mark-btn');
-      if (btn) btn.classList.toggle('marked', marked);
+      btn.classList.toggle('marked', markedIds.has(id));
+      btn.setAttribute('aria-pressed', String(markedIds.has(id)));
     });
   }
 
   function toggleMark(id) {
-    if (markedIds.has(id)) {
-      markedIds.delete(id);
-    } else {
-      markedIds.add(id);
-    }
-    saveMarked();
+    const on = !markedIds.has(id);
+    IDS_BY_KEY.get(markKey(id)).forEach(same => {
+      if (on) markedIds.add(same); else markedIds.delete(same);
+      updateMarkButtons(same);
+    });
+    saveMarks([id], on);
     updateMarkCount();
-    updateMarkButtons(id);
-    if (viewMode === 'mark') {
-      applyMarkFilter();
-    }
+    if (viewMode === 'mark') applyMarkFilter();
   }
 
   function applyMarkFilter() {
-    const ids = [...markedIds].sort((a, b) => a - b);
     renderPager();
-    renderColumns(ids, ids);
+    renderPairs(sortIds([...markedIds]));
     updateFooter();
   }
 
-  function toggleMarkFilter() {
+  function setMarkFilterActive(on) {
     const btn = document.getElementById('markFilterBtn');
-    if (viewMode === 'mark') {
-      viewMode = 'normal';
-      btn.classList.remove('active');
-      renderPager();
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  }
+
+  function toggleMarkFilter() {
+    const wasOn = viewMode === 'mark';
+    resetFilter();
+    if (wasOn) {
       gotoPage(currentPage);
       return;
     }
     viewMode = 'mark';
-    btn.classList.add('active');
-    document.getElementById('searchInput').value = '';
+    setMarkFilterActive(true);
     applyMarkFilter();
   }
 
   function clearAllMarks() {
     if (markedIds.size === 0) return;
-    if (!confirm('Xoa danh dau cua tat ca ' + markedIds.size + ' cau chua nam vung?')) return;
+    if (!confirm('Xóa đánh dấu của tất cả ' + markedIds.size + ' câu chưa nắm vững?')) return;
+    const ids = [...markedIds];
     markedIds.clear();
-    saveMarked();
+    saveMarks(ids, false);
     updateMarkCount();
-    document.querySelectorAll('.mark-btn.marked').forEach(btn => btn.classList.remove('marked'));
-    if (viewMode === 'mark') {
-      applyMarkFilter();
-    }
+    ids.forEach(updateMarkButtons);
+    if (viewMode === 'mark') applyMarkFilter();
   }
 
   function allItems(id) {
@@ -792,26 +1692,16 @@
   }
 
   function clearHighlight() {
-    document.querySelectorAll('.item').forEach(el => {
-      el.classList.remove('active-self', 'pulse');
-      el.style.background = '';
-      el.style.borderColor = '';
-      el.style.color = '';
-    });
+    if (activeId !== null) {
+      allItems(activeId).forEach(el => {
+        el.classList.remove('active-self');
+        el.style.background = '';
+        el.style.borderColor = '';
+        el.style.color = '';
+      });
+    }
     activeId = null;
-  }
-
-  function paintPair(id, temporary) {
-    const color = PAIRS[id] ? PAIRS[id].color : null;
-    allItems(id).forEach(el => {
-      el.style.background = color;
-      el.style.borderColor = color;
-      el.style.color = '#0f1115';
-      if (temporary) {
-        el.classList.add('pulse');
-        setTimeout(() => el.classList.remove('pulse'), 1400);
-      }
-    });
+    document.getElementById('clearHlBtn').hidden = true;
   }
 
   function highlightPair(id, sourceEl) {
@@ -821,19 +1711,42 @@
     }
     clearHighlight();
     activeId = id;
-    paintPair(id, false);
+    allItems(id).forEach(el => {
+      el.style.background = PAIRS[id].color;
+      el.style.borderColor = PAIRS[id].color;
+      el.style.color = '#ffffff';
+    });
     sourceEl.classList.add('active-self');
-
-    const other = [...allItems(id)].find(el => el !== sourceEl);
-    if (other) {
-      other.scrollIntoView({ behavior: 'auto', block: 'center' });
-      other.classList.add('pulse');
-      setTimeout(() => other.classList.remove('pulse'), 1400);
+    document.getElementById('clearHlBtn').hidden = false;
+    // Tren dien thoai 2 danh sach nam xa nhau: cuon toi cau tuong ung.
+    if (window.matchMedia('(max-width: 640px)').matches) {
+      const other = allItems(id).find(el => el !== sourceEl);
+      if (other) other.scrollIntoView({ behavior: 'auto', block: 'center' });
     }
   }
 
+  // Cho ngung go mot chut roi moi tim, de khong giat khi file nhieu cau.
   document.getElementById('searchInput').addEventListener('input', (e) => {
-    runSearch(e.target.value);
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => runSearch(e.target.value), 150);
+  });
+
+  let toastTimer = null;
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 4000);
+  }
+
+  function toggleViewTools(open) {
+    const box = document.getElementById('viewTools');
+    const on = box.classList.toggle('open', open);
+    document.getElementById('viewToolsBtn').setAttribute('aria-expanded', String(on));
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#viewTools, #viewToolsBtn')) toggleViewTools(false);
   });
 
   const ICON_SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle>' +
@@ -848,14 +1761,9 @@
   const ICON_SPEAKER = '<svg viewBox="0 0 24 24"><polygon points="3 9 8 9 13 4 13 20 8 15 3 15 3 9"></polygon>' +
     '<path d="M16 8.5a4.5 4.5 0 0 1 0 7"></path><path d="M18.5 6a8 8 0 0 1 0 12"></path></svg>';
 
-  // Phat am cau goc qua Google Translate TTS (dich vu mien phi, khong chinh
-  // thuc - can Internet). Dung dich vu nay thay vi Web Speech API cua trinh
-  // duyet vi Web Speech API phu thuoc vao giong noi cai san tren may nguoi
-  // dung: neu may khong co giong tieng Viet, no se tu doi sang giong mac
-  // dinh (thuong la tieng Anh) nhung van co doc chu tieng Viet -> phat am
-  // sai. Google Translate TTS luon doc dung ngon ngu da khai bao (TTS_LANG),
-  // khong phu thuoc thiet bi. Gioi han ~200 ky tu/lan goi nen cau dai duoc
-  // cat nho va phat noi tiep nhau.
+  // Phat am qua Google Translate TTS (dich vu mien phi, khong chinh thuc -
+  // can Internet, gioi han ~200 ky tu/lan goi nen cau dai se duoc cat nho
+  // va phat noi tiep nhau).
   let ttsAudio = null;
 
   function splitForTTS(text) {
@@ -874,41 +1782,670 @@
     return parts.filter(Boolean);
   }
 
-  function speak(text, btn) {
-    if (!text) return;
+  function stopTTS() {
     if (ttsAudio) {
-      ttsAudio.pause();
+      const old = ttsAudio;
       ttsAudio = null;
+      old.pause();
     }
     document.querySelectorAll('.speak-btn.speaking').forEach(b => b.classList.remove('speaking'));
+  }
+
+  function playTTS(text, lang, btn) {
+    if (!text || !lang) return;
+    stopTTS();
     const chunks = splitForTTS(text);
     let i = 0;
     function playNext() {
       if (i >= chunks.length) {
-        if (btn) btn.classList.remove('speaking');
-        ttsAudio = null;
+        stopTTS();
         return;
       }
       const url = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' +
-        encodeURIComponent(TTS_LANG) + '&q=' + encodeURIComponent(chunks[i]);
-      ttsAudio = new Audio(url);
-      ttsAudio.referrerPolicy = 'no-referrer';
+        encodeURIComponent(lang) + '&q=' + encodeURIComponent(chunks[i]);
+      const audio = new Audio(url);
+      audio.referrerPolicy = 'no-referrer';
+      ttsAudio = audio;
       i++;
-      ttsAudio.addEventListener('ended', playNext);
-      ttsAudio.addEventListener('error', (ev) => {
-        console.error('TTS loi khi tai am thanh:', url, ev.target && ev.target.error);
-        if (btn) btn.classList.remove('speaking');
-        ttsAudio = null;
-      });
-      ttsAudio.play().catch((err) => {
+      // Bo qua su kien den tre cua audio da bi dung/thay the (vd bam loa hoac
+      // chuyen the lien tuc), neu khong no se tat nham audio dang phat.
+      const fail = (err) => {
+        if (ttsAudio !== audio) return;
         console.error('TTS loi khi phat am thanh:', url, err);
-        if (btn) btn.classList.remove('speaking');
-        ttsAudio = null;
-      });
+        stopTTS();
+        showToast('Không phát được âm thanh. Kiểm tra mạng rồi thử lại.');
+      };
+      audio.addEventListener('ended', () => { if (ttsAudio === audio) playNext(); });
+      audio.addEventListener('error', () => fail(audio.error));
+      audio.play().catch(fail);
     }
     if (btn) btn.classList.add('speaking');
     playNext();
   }
+
+  // ---------- Flashcard ----------
+  // fcPool: toan bo cau trong pham vi da chon, xep san theo thu tu hoc.
+  // fcDeck: bo dang hoc (fcCount cau cua fcPool, tinh tu fcStart).
+  let fcPool = [];
+  let fcStart = 0;
+  let fcDeck = [];
+  let fcIndex = 0;
+  let fcFlipped = false;
+  let fcResults = new Map();  // id -> true (nho roi) / false (chua nho)
+  let fcStreak = 0;
+  const fcOptions = { count: 20, order: 'seq', front: 'tat' };
+  try {
+    const saved = JSON.parse(localStorage.getItem('viettatFcOptions') || '{}');
+    if (Number.isInteger(saved.count) && saved.count >= 0) fcOptions.count = saved.count;
+    if (saved.order === 'seq') fcOptions.order = 'seq';
+    if (saved.front === 'goc') fcOptions.front = 'goc';
+  } catch (e) {}
+
+  function fcOpen() {
+    return !document.getElementById('fcOverlay').hidden;
+  }
+
+  function sectionIds(sec) {
+    return sec.pages.flatMap(pg => pg.ids);
+  }
+
+  // Danh sach cau cua 1 pham vi, theo dung chieu sap xep dang chon tren trang.
+  // Pham vi hoc. source: 'pick' (theo muc luc) | 'mark' | 'all'.
+  // topic / part = -1 nghia la lay het chu de / het khoang cau.
+  let fcSource = 'pick';
+  let fcPick = { section: 0, topic: -1, part: -1 };
+
+  function markedList() {
+    return sortIds([...markedIds].filter(id => PAIRS[id]));
+  }
+
+  // Cac trang co the chon khoang cau: cua chu de dang chon, hoac cua ca phan
+  // khi phan do khong chia chu de.
+  function fcParts() {
+    const groups = topicGroups(fcPick.section);
+    if (groups.length === 1) return groups[0].pages;
+    return fcPick.topic < 0 ? [] : groups[fcPick.topic].pages;
+  }
+
+  function scopeIds() {
+    if (fcSource === 'mark') return markedList();
+    if (fcSource === 'all') return SECTIONS.flatMap(sec => sortIds(sectionIds(sec)));
+    const pages = pagesOf(fcPick.section);
+    if (fcPick.part >= 0) return [...pages[fcPick.part].ids];
+    const parts = fcParts();
+    if (parts.length) return parts.flatMap(pi => pages[pi].ids);
+    return sortIds(sectionIds(SECTIONS[fcPick.section]));
+  }
+
+  function setFcSource(source) {
+    fcSource = source;
+    renderSetup();
+  }
+
+  function pickFcSection(si) {
+    fcPick = { section: si, topic: -1, part: -1 };
+    renderSetup();
+  }
+
+  function pickFcTopic(ti) {
+    fcPick.topic = ti;
+    fcPick.part = -1;
+    renderSetup();
+  }
+
+  function fillSelect(id, options, value) {
+    const select = document.getElementById(id);
+    select.innerHTML = '';
+    options.forEach(([val, label, count]) => {
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = label + ' (' + count.toLocaleString('vi-VN') + ')';
+      select.appendChild(opt);
+    });
+    select.value = value;
+  }
+
+  // Dem lai moi lan: so cau danh dau co the vua thay doi khi hoc.
+  function renderScope() {
+    const marks = markedList().length;
+    if (fcSource === 'mark' && !marks) fcSource = 'pick';
+    document.querySelectorAll('#fcSourceChips button').forEach(btn => {
+      const value = btn.dataset.value;
+      const on = value === fcSource;
+      const note = { pick: 'tự chọn', mark: marks + ' câu', all: TOTAL_COUNT.toLocaleString('vi-VN') + ' câu' };
+      btn.querySelector('small').textContent = note[value];
+      btn.disabled = value === 'mark' && !marks;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+
+    const si = fcPick.section;
+    const groups = topicGroups(si);
+    const parts = fcParts();
+    const pages = pagesOf(si);
+    const total = sectionIds(SECTIONS[si]).length;
+    const partTotal = parts.reduce((n, pi) => n + pages[pi].ids.length, 0);
+    const rows = [SECTIONS.length > 1, groups.length > 1, parts.length > 1];
+    ['fcSectionRow', 'fcTopicRow', 'fcPartRow'].forEach((id, i) => {
+      document.getElementById(id).hidden = !rows[i];
+    });
+    document.getElementById('fcPick').hidden = fcSource !== 'pick' || !rows.includes(true);
+    fillSelect('fcSection', SECTIONS.map((sec, i) => [i, sec.title, sectionIds(sec).length]), si);
+    fillSelect('fcTopic', [[-1, 'Tất cả chủ đề', total],
+      ...groups.map((g, i) => [i, g.name || 'Chưa phân loại', g.count])], fcPick.topic);
+    fillSelect('fcPart', [[-1, 'Tất cả', partTotal],
+      ...parts.map(pi => [pi, pages[pi].label, pages[pi].ids.length])], fcPick.part);
+  }
+
+  // Fisher-Yates: moi thu tu co xac suat nhu nhau.
+  function shuffle(ids) {
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    return ids;
+  }
+
+  function showFcScreen(name) {
+    ['fcSetup', 'fcStudy', 'fcSummary'].forEach(id => {
+      document.getElementById(id).hidden = id !== name;
+    });
+    document.getElementById('fcOverlay').scrollTop = 0;
+  }
+
+  function openFlashcards() {
+    // Mac dinh: chu de dang xem. Dang loc cau danh dau thi hoc luon cac cau do.
+    const groups = topicGroups(currentSection);
+    fcSource = viewMode === 'mark' ? 'mark' : 'pick';
+    fcPick = {
+      section: currentSection,
+      topic: groups.length > 1 ? groups.findIndex(g => g.pages.includes(currentPage)) : -1,
+      part: -1
+    };
+    document.getElementById('fcOverlay').hidden = false;
+    document.body.classList.add('fc-open');
+    openSetup();
+  }
+
+  function openSetup() {
+    stopTTS();
+    showFcScreen('fcSetup');
+    const custom = document.getElementById('fcCountInput');
+    const preset = document.querySelector('#fcCountChips button[data-value="' + fcOptions.count + '"]');
+    custom.value = preset ? '' : fcOptions.count;
+    renderSetup();
+    document.getElementById('fcStart').focus({ preventScroll: true });
+  }
+
+  function renderSetup() {
+    renderScope();
+    const chips = { fcCountChips: 'count', fcOrderChips: 'order', fcFrontChips: 'front' };
+    Object.keys(chips).forEach(boxId => {
+      document.querySelectorAll('#' + boxId + ' button').forEach(btn => {
+        const on = btn.dataset.value === String(fcOptions[chips[boxId]]);
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+    });
+    const total = scopeIds().length;
+    const size = fcOptions.count || total;
+    const sets = total ? Math.ceil(total / size) : 0;
+    let info = 'Không có câu nào trong phần này.';
+    if (sets === 1) info = 'Học cả ' + total + ' câu trong 1 bộ.';
+    if (sets > 1) info = total + ' câu, chia thành ' + sets + ' bộ.';
+    if (total && fcOptions.order === 'seq') {
+      info += sortDesc ? ' Bắt đầu từ câu cuối.' : ' Bắt đầu từ câu đầu.';
+    }
+    document.getElementById('fcSetupInfo').textContent = info;
+    document.getElementById('fcStart').disabled = !total;
+  }
+
+  function setFcOption(name, value) {
+    fcOptions[name] = value;
+    try { localStorage.setItem('viettatFcOptions', JSON.stringify(fcOptions)); } catch (e) {}
+    renderSetup();
+  }
+
+  function initSetup() {
+    const bind = (boxId, name, convert) => {
+      document.querySelectorAll('#' + boxId + ' button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (name === 'count') document.getElementById('fcCountInput').value = '';
+          setFcOption(name, convert(btn.dataset.value));
+        });
+      });
+    };
+    bind('fcCountChips', 'count', Number);
+    bind('fcOrderChips', 'order', String);
+    bind('fcFrontChips', 'front', String);
+    const input = document.getElementById('fcCountInput');
+    input.addEventListener('input', () => {
+      const n = Math.floor(Number(input.value));
+      if (n >= 1) setFcOption('count', n);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !document.getElementById('fcStart').disabled) buildDeck();
+    });
+  }
+
+  function closeFlashcards() {
+    stopTTS();
+    document.getElementById('fcOverlay').hidden = true;
+    document.body.classList.remove('fc-open');
+  }
+
+  function setSize() {
+    return fcOptions.count || fcPool.length;
+  }
+
+  function buildDeck() {
+    fcPool = scopeIds();
+    if (!fcPool.length) return;
+    if (fcOptions.order === 'random') shuffle(fcPool);
+    fcStart = 0;
+    startSet();
+  }
+
+  function startSet() {
+    studyIds(fcPool.slice(fcStart, fcStart + setSize()));
+  }
+
+  function nextSet() {
+    fcStart += setSize();
+    startSet();
+  }
+
+  function missedIds() {
+    return fcDeck.filter(id => fcResults.get(id) === false);
+  }
+
+  function retryMissed() {
+    studyIds(missedIds());
+  }
+
+  function studyIds(ids) {
+    fcDeck = fcOptions.order === 'random' ? shuffle(ids) : ids;
+    fcIndex = 0;
+    fcResults = new Map();
+    fcStreak = 0;
+    const bar = document.getElementById('fcBar');
+    bar.innerHTML = '';
+    // Moi cau 1 vach; bo qua dai thi gop lai de vach khong bi qua manh.
+    const segments = Math.min(fcDeck.length, 60);
+    for (let i = 0; i < segments; i++) bar.appendChild(document.createElement('div'));
+    showFcScreen('fcStudy');
+    showCard();
+    if (!typingMode()) document.getElementById('fcCard').focus();
+  }
+
+  function renderBar() {
+    const segs = document.getElementById('fcBar').children;
+    const n = fcDeck.length;
+    const oneToOne = segs.length === n;
+    const nowSeg = Math.floor(fcIndex * segs.length / n);
+    for (let i = 0; i < segs.length; i++) {
+      const result = oneToOne ? fcResults.get(fcDeck[i]) : undefined;
+      segs[i].className = i === nowSeg ? 'now'
+        : result === true ? 'ok'
+        : result === false ? 'no'
+        : i < nowSeg ? 'seen' : '';
+    }
+  }
+
+  function finishSet() {
+    stopTTS();
+    document.getElementById('fcCard').style.transform = '';
+    const total = fcDeck.length;
+    const missed = missedIds();
+    const rated = fcDeck.filter(id => fcResults.has(id)).length;
+    const known = rated - missed.length;
+    const pct = Math.round(known / total * 100);
+    let title = 'Hoàn thành bộ thẻ!';
+    if (rated === total) {
+      title = pct === 100 ? 'Tuyệt vời, nhớ hết rồi!'
+        : pct >= 80 ? 'Rất tốt!'
+        : pct >= 50 ? 'Khá ổn, ôn thêm chút nữa nhé!'
+        : 'Cứ từ từ, ôn lại là nhớ thôi!';
+    }
+    document.getElementById('fcSummaryTitle').textContent = title;
+    const ring = document.getElementById('fcRing');
+    ring.style.setProperty('--pct', known / total * 100);
+    ring.style.setProperty('--pct-rated', rated / total * 100);
+    document.getElementById('fcScore').textContent = known + '/' + total;
+    document.getElementById('fcSummaryText').textContent =
+      known + ' nhớ rồi · ' + missed.length + ' chưa nhớ' +
+      (rated < total ? ' · ' + (total - rated) + ' chưa chấm' : '');
+
+    const list = document.getElementById('fcMissed');
+    list.innerHTML = '';
+    list.hidden = !missed.length;
+    missed.forEach(id => {
+      const row = document.createElement('div');
+      row.innerHTML = '<div class="fc-word"></div><div class="fc-tat"></div>';
+      row.children[0].innerHTML = PAIRS[id].goc;
+      row.children[1].innerHTML = PAIRS[id].tat;
+      list.appendChild(row);
+    });
+
+    const left = fcPool.length - fcStart - setSize();
+    const retry = document.getElementById('fcRetry');
+    const next = document.getElementById('fcNextSet');
+    retry.hidden = !missed.length;
+    retry.textContent = 'Ôn lại ' + missed.length + ' câu chưa nhớ';
+    retry.className = 'fc-primary';
+    next.hidden = left <= 0;
+    next.textContent = 'Bộ tiếp theo (' + Math.min(left, setSize()) + ' câu)';
+    next.className = missed.length ? '' : 'fc-primary';
+    const markBtn = document.getElementById('fcMarkMissed');
+    markBtn.hidden = !missed.some(id => !markedIds.has(id));
+    showFcScreen('fcSummary');
+    const main = document.querySelector('#fcSummaryActions button:not([hidden])');
+    if (main) main.focus();
+    if (rated === 0 || pct >= 80) celebrate();
+  }
+
+  function markMissed() {
+    missedIds().forEach(id => { if (!markedIds.has(id)) toggleMark(id); });
+    document.getElementById('fcMarkMissed').hidden = true;
+    document.getElementById('fcSummaryText').textContent += ' · đã đánh dấu';
+  }
+
+  function reducedMotion() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  // direction: 1 = sang the sau, -1 = ve the truoc, bo trong = khong bay.
+  // result: true/false neu vua cham diem the cu (the bay kem dau ✓/✗).
+  function showCard(direction, result) {
+    stopTTS();
+    const card = document.getElementById('fcCard');
+    const animate = direction && !reducedMotion();
+    if (animate) flyOut(card, direction, result);
+    card.style.transform = '';
+    fcFlipped = false;
+    document.getElementById('fcInput').value = '';
+    // Ve mat truoc ngay lap tuc, tranh lo dap an cua the moi khi dang xoay.
+    card.classList.add('no-anim');
+    renderCard();
+    void card.offsetWidth;
+    card.classList.remove('no-anim');
+    if (animate) {
+      card.animate(
+        [{ transform: 'translateY(9px) scale(0.94)', opacity: 0.4 }, { transform: 'none', opacity: 1 }],
+        { duration: 260, easing: 'ease-out' }
+      );
+    }
+  }
+
+  // Ban sao cua the cu bay ra ngoai, the that hien ngay noi dung moi ben duoi
+  // (khong phai cho hieu ung xong moi bam tiep duoc).
+  function flyOut(card, direction, result) {
+    const ghost = card.cloneNode(true);
+    ghost.removeAttribute('id');
+    ghost.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    ghost.removeAttribute('tabindex');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.classList.add('ghost', 'no-anim');
+    ghost.style.setProperty('--fc', document.getElementById('fcOverlay').style.getPropertyValue('--fc'));
+    if (result !== undefined) {
+      const stamp = document.createElement('div');
+      stamp.className = 'fc-stamp ' + (result ? 'ok' : 'no');
+      stamp.textContent = result ? '✓' : '✗';
+      ghost.appendChild(stamp);
+    }
+    document.getElementById('fcStage').appendChild(ghost);
+    // Nho roi: bay sang phai; con lai bay nguoc chieu di chuyen.
+    const side = result === true ? 1 : -direction;
+    const time = result === undefined ? 340 : 480;
+    ghost.animate(
+      [{ transform: card.style.transform || 'none', opacity: 1 },
+       { transform: 'translateX(' + (side * 115) + '%) rotate(' + (side * 14) + 'deg)', opacity: 0 }],
+      { duration: time, easing: 'ease-in', fill: 'forwards' }
+    );
+    setTimeout(() => ghost.remove(), time);
+  }
+
+  function celebrate() {
+    if (reducedMotion()) return;
+    const overlay = document.getElementById('fcOverlay');
+    const colors = ['#7fe0e6', '#ff8a5c', '#ffcf5c', '#5aa9e6', '#e0608f'];
+    for (let i = 0; i < 48; i++) {
+      const bit = document.createElement('div');
+      bit.className = 'fc-confetti';
+      bit.style.left = Math.random() * 100 + '%';
+      bit.style.background = colors[i % colors.length];
+      overlay.appendChild(bit);
+      const time = 1300 + Math.random() * 1100;
+      bit.animate(
+        [{ transform: 'translateY(-20px) rotate(0deg)', opacity: 1 },
+         { transform: 'translate(' + (Math.random() * 160 - 80) + 'px, 100vh) rotate(' +
+             (360 + Math.random() * 540) + 'deg)', opacity: 0.2 }],
+        { duration: time, easing: 'cubic-bezier(0.3, 0.2, 0.7, 1)', fill: 'forwards' }
+      );
+      setTimeout(() => bit.remove(), time);
+    }
+  }
+
+  function renderCard() {
+    const card = document.getElementById('fcCard');
+    const front = document.getElementById('fcFrontText');
+    const back = document.getElementById('fcBackText');
+    const question = document.getElementById('fcQuestion');
+    const id = fcDeck[fcIndex];
+    const p = PAIRS[id];
+    const side = fcOptions.front;
+    const other = side === 'tat' ? 'goc' : 'tat';
+    const label = x => x === 'tat' ? 'Câu viết tắt' : 'Câu gốc';
+    const last = fcIndex === fcDeck.length - 1;
+    card.classList.toggle('flipped', fcFlipped);
+    document.getElementById('fcFaceFront').setAttribute('aria-hidden', String(fcFlipped));
+    document.getElementById('fcFaceBack').setAttribute('aria-hidden', String(!fcFlipped));
+    document.getElementById('fcStage').classList.toggle('last', last);
+    document.getElementById('fcRate').classList.toggle('off', !fcFlipped);
+    document.getElementById('fcOverlay').style.setProperty('--fc', p.color);
+    front.innerHTML = sideHtml(side, p);
+    document.getElementById('fcFrontTag').textContent = label(side);
+    document.getElementById('fcBackTag').textContent = label(other);
+    // Chi dua dap an vao trang khi da lat the. Khi lat nguoc lai thi giu
+    // nguyen noi dung de mat sau khong bi trang giua luc dang xoay.
+    if (fcFlipped) {
+      question.innerHTML = sideHtml(side, p);
+      back.innerHTML = sideHtml(other, p);
+    } else if (card.classList.contains('no-anim')) {
+      question.textContent = back.textContent = '';
+    }
+    const sets = Math.ceil(fcPool.length / setSize());
+    document.getElementById('fcProgress').textContent = (fcIndex + 1) + ' / ' + fcDeck.length +
+      (sets > 1 ? ' · bộ ' + (Math.floor(fcStart / setSize()) + 1) + '/' + sets : '');
+    document.getElementById('fcStreak').textContent = fcStreak >= 3 ? '🔥 ' + fcStreak : '';
+    renderBar();
+    document.getElementById('fcPrev').disabled = fcIndex === 0;
+    document.getElementById('fcNext').textContent = last ? 'Kết quả' : 'Sau →';
+    document.getElementById('fcSpeak').style.display = p.tts_lang && p.word_plain ? '' : 'none';
+    document.getElementById('fcMark').classList.toggle('marked', markedIds.has(id));
+    renderTyping();
+  }
+
+  // ---- Tu go cau viet tat (mat truoc = cau goc) ----
+  let fcVerdict = null;  // null = chua kiem tra, true/false = ket qua lan go
+
+  function typingMode() {
+    return fcOptions.front === 'goc';
+  }
+
+  // Khong bat loi dau cau, hoa/thuong hay dau chu (d thay cho Đ van tinh dung).
+  function typedLetters(text) {
+    return normalizeSearch(text).replace(/[^\p{L}\p{N}]/gu, '');
+  }
+
+  // Doi chieu 2 chuoi chu cai (day con chung dai nhat): thieu 1 chu o giua
+  // khong lam cac chu phia sau bi tinh sai. Tra ve vi tri cac chu dung.
+  function matchedPositions(want, got) {
+    const len = Array.from({ length: want.length + 1 }, () => new Array(got.length + 1).fill(0));
+    for (let i = want.length - 1; i >= 0; i--) {
+      for (let j = got.length - 1; j >= 0; j--) {
+        len[i][j] = want[i] === got[j] ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1]);
+      }
+    }
+    const hits = new Set();
+    for (let i = 0, j = 0; i < want.length && j < got.length;) {
+      if (want[i] === got[j]) { hits.add(i); i++; j++; }
+      else if (len[i + 1][j] >= len[i][j + 1]) i++;
+      else j++;
+    }
+    return hits;
+  }
+
+  function submitTyping(e) {
+    e.preventDefault();
+    // Da xem ket qua: Enter lan nua de sang the sau.
+    if (fcFlipped) {
+      if (fcVerdict !== null) rateCard(fcVerdict);
+      return;
+    }
+    const typed = document.getElementById('fcInput').value;
+    const got = typedLetters(typed);
+    if (!got) return;
+    const holder = document.createElement('div');
+    holder.innerHTML = PAIRS[fcDeck[fcIndex]].tat;
+    const text = holder.textContent;
+    const want = typedLetters(text);
+    fcVerdict = got === want;
+    const box = document.getElementById('fcVerdict');
+    box.textContent = '';
+    box.className = 'fc-verdict ' + (fcVerdict ? 'ok' : 'no');
+    if (fcVerdict) {
+      box.textContent = '✓ Đúng rồi! Enter để sang câu sau';
+    } else {
+      const hits = matchedPositions(want, got);
+      box.append('Đúng ' + hits.size + '/' + want.length + ' chữ: ');
+      let k = 0;
+      for (const ch of text) {
+        if (!typedLetters(ch)) { box.append(ch); continue; }
+        const el = document.createElement(hits.has(k++) ? 'span' : 'mark');
+        el.textContent = ch;
+        box.append(el);
+      }
+      if (got.length > hits.size) box.append(' · bạn gõ: ' + typed.trim());
+    }
+    flipCard();
+  }
+
+  function renderTyping() {
+    const on = typingMode();
+    document.getElementById('fcType').hidden = !on;
+    document.getElementById('fcVerdict').hidden = !on || !fcFlipped || fcVerdict === null;
+    const input = document.getElementById('fcInput');
+    input.readOnly = fcFlipped;
+    document.querySelector('#fcType button').textContent = fcFlipped ? 'Tiếp' : 'Kiểm tra';
+    document.querySelector('#fcType button').disabled = fcFlipped && fcVerdict === null;
+    if (!fcFlipped) fcVerdict = null;
+    if (on && !fcFlipped) input.focus({ preventScroll: true });
+  }
+
+  function flipCard() {
+    fcFlipped = !fcFlipped;
+    renderCard();
+  }
+
+  function moveCard(delta, result) {
+    const next = fcIndex + delta;
+    if (next < 0) return;
+    if (next >= fcDeck.length) {
+      finishSet();
+      return;
+    }
+    fcIndex = next;
+    showCard(delta, result);
+  }
+
+  function rateCard(known) {
+    // Phai xem dap an truoc roi moi cham.
+    if (!fcFlipped) return;
+    fcResults.set(fcDeck[fcIndex], known);
+    fcStreak = known ? fcStreak + 1 : 0;
+    moveCard(1, known);
+  }
+
+  // Vuot ngang bang ngon tay/but: the di theo tay, tha ra du xa thi chuyen
+  // the. Chuot thi chi bam de lat (con de boi den chu).
+  function initSwipe() {
+    const card = document.getElementById('fcCard');
+    let startX = null;
+    let dx = 0;
+    let swiped = false;
+    const springBack = () => {
+      const from = card.style.transform;
+      card.style.transform = '';
+      if (from && !reducedMotion()) {
+        card.animate([{ transform: from }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
+      }
+    };
+    card.addEventListener('pointerdown', (e) => {
+      swiped = false;
+      if (e.pointerType === 'mouse' || !e.isPrimary) return;
+      startX = e.clientX;
+      dx = 0;
+    });
+    card.addEventListener('pointermove', (e) => {
+      if (startX === null || !e.isPrimary) return;
+      dx = e.clientX - startX;
+      if (Math.abs(dx) < 8 && !swiped) return;
+      if (!swiped) {
+        swiped = true;
+        try { card.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 28) + 'deg)';
+    });
+    card.addEventListener('pointerup', (e) => {
+      if (startX === null || !e.isPrimary) return;
+      startX = null;
+      if (dx < -70) moveCard(1);
+      else if (dx > 70 && fcIndex > 0) moveCard(-1);
+      else springBack();
+    });
+    card.addEventListener('pointercancel', () => {
+      startX = null;
+      springBack();
+    });
+    card.addEventListener('click', () => {
+      if (swiped) { swiped = false; return; }
+      flipCard();
+    });
+  }
+
+  function speakCard() {
+    const p = PAIRS[fcDeck[fcIndex]];
+    if (p) playTTS(p.word_plain, p.tts_lang, document.getElementById('fcSpeak'));
+  }
+
+  function markCard() {
+    toggleMark(fcDeck[fcIndex]);
+    renderCard();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (!fcOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape') { closeFlashcards(); return; }
+    // Phim tat chi danh cho man hinh hoc.
+    if (document.getElementById('fcStudy').hidden) return;
+    // Dang go cau viet tat: cac phim la chu, khong phai phim tat.
+    if (e.target.id === 'fcInput' && !fcFlipped) return;
+    const actions = {
+      ' ': flipCard,
+      'ArrowLeft': () => moveCard(-1),
+      'ArrowRight': () => moveCard(1),
+      's': speakCard,
+      'm': markCard,
+      '1': () => rateCard(false),
+      '2': () => rateCard(true),
+    };
+    if (e.target.id === 'fcCard') actions['Enter'] = flipCard;
+    const action = actions[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    if (!action) return;
+    e.preventDefault();
+    if (!e.repeat) action();
+  });
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
@@ -921,6 +2458,8 @@
     applyTheme(current === 'dark' ? 'light' : 'dark');
   }
 
+  // Co chu: cac muc font-size trong CSS deu dung don vi rem, nen chi can
+  // doi font-size cua <html> la toan bo noi dung se phong to/thu nho theo.
   const FONT_STEPS = [87.5, 100, 112.5, 125, 137.5, 150];
   let fontStepIndex = 1;
 
@@ -939,8 +2478,51 @@
     applyFontStep();
   }
 
+  // Che cau goc de tu nho lai; bam vao 1 cau (cot nao cung duoc) de xem.
+  let coverOn = false;
+
+  function applyCover() {
+    document.body.classList.toggle('cover-goc', coverOn);
+    const btn = document.getElementById('coverBtn');
+    btn.classList.toggle('active', coverOn);
+    btn.setAttribute('aria-pressed', String(coverOn));
+    btn.title = coverOn ? 'Đang che câu gốc. Bấm vào một câu để xem, bấm nút này để bỏ che'
+      : 'Che câu gốc để tự nhớ lại';
+  }
+
+  function toggleCover() {
+    coverOn = !coverOn;
+    applyCover();
+    try { localStorage.setItem('viettatCover', coverOn ? '1' : '0'); } catch (e) {}
+  }
+
+  // Heading: so lieu cua file.
+  function renderHero() {
+    document.getElementById('heroSub').textContent = 'Nhìn chữ cái đầu, nhớ lại cả câu';
+    const topics = SECTIONS.reduce((n, sec, si) => n + (sec.has_topic ? topicGroups(si).length : 0), 0);
+    const stats = [
+      [TOTAL_COUNT, 'câu', '<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/>'],
+      [SECTIONS.length, 'phần', '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>'],
+      [topics, 'chủ đề', '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><path d="M8 8h.01"/>'],
+    ].filter(x => x[0] > 0);
+    document.getElementById('heroStats').innerHTML = stats.map(([n, name, icon]) =>
+      '<li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + icon + '</svg><span><b>' +
+      n.toLocaleString('vi-VN') + '</b> ' + name + '</span></li>').join('');
+  }
+
   // Khoi tao
   document.getElementById('sidebarToggleBtn').innerHTML = ICON_LIST;
+  document.getElementById('fcSpeak').innerHTML = ICON_SPEAKER;
+  document.getElementById('fcMark').innerHTML = ICON_CHECK;
+  document.getElementById('navFilter').addEventListener('input', renderSectionList);
+  renderHero();
+  let sidebarPref = null;
+  try { sidebarPref = localStorage.getItem('viettatSidebar'); } catch (e) {}
+  // Man hinh rong: mo san muc luc, tru khi lan truoc nguoi dung da dong.
+  setSidebar(window.matchMedia('(min-width: 1100px)').matches && sidebarPref !== '0');
+  updateSortButton();
+  initSwipe();
+  initSetup();
   let savedTheme = 'dark';
   try { savedTheme = localStorage.getItem('viettatTheme') || 'dark'; } catch (e) {}
   applyTheme(savedTheme);
@@ -951,9 +2533,11 @@
     }
   } catch (e) {}
   applyFontStep();
+  try { coverOn = localStorage.getItem('viettatCover') === '1'; } catch (e) {}
+  applyCover();
   updateMarkCount();
-  renderSectionList();
-  gotoPage(0);
+  restorePosition();
+  gotoPage(currentPage);
 </script>
 
 </body>
