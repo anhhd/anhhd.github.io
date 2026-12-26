@@ -671,8 +671,6 @@
     color: var(--on-accent);
   }
   .fc-swipe.no { background: var(--no); color: var(--on-no); }
-  .fc-swipe-hint { display: none; color: var(--muted); font-size: 0.82rem; text-align: center; }
-  @media (pointer: coarse) { .fc-swipe-hint { display: block; } }
   .fc-ring {
     width: 168px;
     height: 168px;
@@ -866,6 +864,12 @@
     .hero-cta { width: 100%; justify-content: center; }
     .hero-art { right: 10px; top: 16px; width: 118px; transform: none; }
     .viewbar { flex-wrap: wrap; }
+    /* Hang nut khi hoc: luon 1 dong. Truoc/sau chi con mui ten, chia deu cho
+       trong; co chu tinh bang px de khong tran khi nguoi dung phong to chu. */
+    .fc-actions { flex-wrap: nowrap; gap: 8px; }
+    .fc-actions .fc-label { display: none; }
+    #fcPrev, #fcNext { flex: 1 1 0; min-width: 0; padding: 0 2px; font-size: 22px; line-height: 1; white-space: nowrap; }
+    #fcNext.is-result { font-size: 14px; font-weight: 700; }
     .view-title { flex: 1 1 0; }
     .view-name { font-size: 1.18rem; }
     .view-actions { order: 3; width: 100%; flex-wrap: wrap; }
@@ -1087,17 +1091,16 @@
         <div class="fc-swipe" id="fcSwipe" aria-hidden="true"></div>
       </div>
     </div>
-    <div class="fc-swipe-hint">&larr; Vuốt trái: chưa nắm vững &nbsp;·&nbsp; Vuốt phải: câu tiếp &rarr;</div>
     <div class="fc-row fc-rate" id="fcRate">
       <button class="no" onclick="rateCard(false)">Chưa nhớ</button>
       <button class="ok" onclick="rateCard(true)">Nhớ rồi</button>
     </div>
     <div class="fc-row fc-actions" id="fcActions">
-      <button id="fcPrev" onclick="moveCard(-1)">&larr; Trước</button>
+      <button id="fcPrev" onclick="moveCard(-1)" title="Câu trước" aria-label="Câu trước">&larr;<span class="fc-label"> Trước</span></button>
       <button id="fcSpeak" class="speak-btn" onclick="speakCard()" title="Nghe phát âm (Google, cần Internet)" aria-label="Nghe phát âm"></button>
       <button id="fcMark" class="mark-btn" onclick="markCard()" title="Đánh dấu câu chưa nắm vững" aria-label="Đánh dấu câu chưa nắm vững"></button>
       <button id="fcFav" class="fav-btn" onclick="favCard()" title="Yêu thích" aria-label="Yêu thích"></button>
-      <button id="fcNext" onclick="moveCard(1)">Sau &rarr;</button>
+      <button id="fcNext" onclick="moveCard(1)"></button>
     </div>
   </div>
 
@@ -2355,7 +2358,11 @@
     document.getElementById('fcStreak').textContent = fcStreak >= 3 ? '🔥 ' + fcStreak : '';
     renderBar();
     document.getElementById('fcPrev').disabled = fcIndex === 0;
-    document.getElementById('fcNext').textContent = last ? 'Kết quả' : 'Sau →';
+    const next = document.getElementById('fcNext');
+    next.innerHTML = last ? 'Kết quả' : '<span class="fc-label">Sau </span>→';
+    next.classList.toggle('is-result', last);
+    next.title = last ? 'Xem kết quả' : 'Câu tiếp';
+    next.setAttribute('aria-label', next.title);
     document.getElementById('fcSpeak').style.display = p.tts_lang && p.word_plain ? '' : 'none';
     Object.values(TAGS).forEach(t => showTagState(document.getElementById(t.fcBtn), t.ids.has(id)));
   }
