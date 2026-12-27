@@ -1,109 +1,253 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Anh Hoang Duc | Data Science Books</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            line-height: 1.6;
-            background: #f5f5f5;
-            color: #333;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 2rem;
-        }
-        .container {
-            max-width: 800px;
-            text-align: center;
-            margin: 2rem auto;
-        }
-        header {
-            margin-bottom: 3rem;
-        }
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            color: #2c3e50;
-        }
-        .subtitle {
-            color: #666;
-            font-size: 1.2rem;
-            margin-bottom: 2rem;
-        }
-        .books {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            margin-top: 2rem;
-        }
-        .book-card {
-            background: white;
-            padding: 2rem;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease;
-        }
-        .book-card:hover {
-            transform: translateY(-5px);
-        }
-        .book-card h2 {
-            color: #2c3e50;
-            margin-bottom: 1rem;
-        }
-        .book-card p {
-            color: #666;
-            margin-bottom: 1.5rem;
-        }
-        .btn {
-            display: inline-block;
-            padding: 0.8rem 1.5rem;
-            background: #3498db;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-            transition: background 0.3s ease;
-        }
-        .btn:hover {
-            background: #2980b9;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#12294a">
+<title>Tài liệu cá nhân</title>
+<meta name="description" content="Tài liệu cá nhân: ngoại ngữ, danh ngôn và các ghi chép khác.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312294a'/%3E%3Cpath d='M8 8h10v16H8z' fill='%23fff'/%3E%3Cpath d='M20 8h4v16h-4z' fill='%238dbbf0'/%3E%3C/svg%3E">
+<style>
+  /* Tự theo chế độ sáng/tối của máy: light-dark(màu nền sáng, màu nền tối) */
+  :root {
+    color-scheme: light dark;
+    --navy: #12294a;
+    --bg: light-dark(#e9eff7, #0b182d);
+    --panel: light-dark(#ffffff, #1a3357);
+    --border: light-dark(#cdd5e0, #34496b);
+    --text: light-dark(#12294a, #eef3fa);
+    --muted: light-dark(#4d5c72, #b0bed2);
+    --edge: light-dark(#b9c7da, #0a1526);   /* cạnh dày bên dưới thẻ */
+    --cast: light-dark(rgba(18, 41, 74, .20), rgba(0, 0, 0, .45));
+    --focus: light-dark(#2f6db5, #8dbbf0);
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow-wrap: break-word;
+  }
+  /* Lề hai bên: tối thiểu 16px, tránh tai thỏ khi xoay ngang điện thoại */
+  header, main {
+    padding-left: max(16px, env(safe-area-inset-left), calc((100% - 960px) / 2));
+    padding-right: max(16px, env(safe-area-inset-right), calc((100% - 960px) / 2));
+  }
+  header {
+    position: relative; overflow: hidden; color: #fff;
+    background: linear-gradient(160deg, #1d4274, #12294a 55%, #0c1d37);
+    padding-block: clamp(36px, 7vw, 84px) clamp(84px, 11vw, 136px);
+  }
+  .books {
+    position: absolute; top: 16px; width: 300px;
+    right: max(16px, calc((100% - 960px) / 2));
+  }
+  h1 { margin: 0 0 8px; font-size: clamp(30px, 5.4vw, 50px); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+  header p { margin: 0; font-size: 17px; color: #d3dff0; }
+  /* Thẻ đè lên mép dưới của phần đầu trang để tạo lớp trước, lớp sau */
+  main { position: relative; margin-top: -56px; padding-bottom: max(40px, env(safe-area-inset-bottom)); }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; padding: 12px;
+    background: var(--panel); border-radius: 16px;
+    box-shadow: 0 5px 0 var(--edge), 0 16px 28px var(--cast);
+  }
+  .tools input, .tools button {
+    min-height: 44px; padding: 0 16px;
+    font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--border); border-radius: 10px;
+  }
+  .tools input { box-shadow: inset 0 2px 4px var(--cast); }
+  .tools input { flex: 1 1 240px; }
+  .tools input::placeholder { color: var(--muted); opacity: 1; }
+  .tools button { cursor: pointer; box-shadow: 0 3px 0 var(--edge); }
+  .tools button:active { transform: translateY(3px); box-shadow: none; }
+  .tools button[aria-pressed="true"] { background: #2a5fa8; border-color: #2a5fa8; color: #fff; box-shadow: 0 3px 0 #143460; }
+
+  .grid {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; gap: 28px 24px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  }
+  .grid li { perspective: 900px; }
+  .card {
+    height: 100%; display: flex; flex-direction: column; align-items: flex-start;
+    padding: 24px;
+    background: var(--panel); color: inherit; text-decoration: none;
+    border-radius: 18px;
+    box-shadow: inset 0 1px 0 light-dark(#fff, rgba(255, 255, 255, .16)),
+      0 6px 0 var(--edge), 0 18px 32px var(--cast);
+    /* --rx, --ry: góc nghiêng theo chuột, do script ở cuối trang đặt */
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--up, 0));
+    transition: transform .2s ease-out, box-shadow .2s ease-out;
+  }
+  @media (hover: hover) {
+    a.card:hover {
+      --up: -6px;
+      box-shadow: inset 0 1px 0 light-dark(#fff, rgba(255, 255, 255, .16)),
+        0 8px 0 var(--edge), 0 30px 44px var(--cast);
+    }
+    a.card:hover .go { background: linear-gradient(#4a86d6, #2c64b0); }
+  }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .group { font-size: 14px; color: var(--muted); }
+  h2 { margin: 4px 0 6px; font-size: 24px; font-weight: 700; line-height: 1.25; }
+  .card p { margin: 0 0 24px; color: var(--muted); }
+  /* Nút nổi: cạnh dưới dày, bấm thì lún xuống */
+  .go {
+    margin-top: auto; margin-bottom: 5px;
+    display: inline-flex; align-items: center; min-height: 46px; padding: 0 24px;
+    font-weight: 600; color: #fff;
+    background: linear-gradient(#3a75c4, #24569c);
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 5px 0 #143460, 0 10px 16px var(--cast);
+    transition: transform .1s ease, box-shadow .1s ease;
+  }
+  a.card:active .go {
+    transform: translateY(5px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 #143460, 0 2px 4px var(--cast);
+  }
+  .soon .go { background: var(--bg); color: var(--muted); font-weight: 400; box-shadow: inset 0 2px 4px var(--cast); }
+  .empty { padding: 32px 0; text-align: center; color: var(--muted); }
+
+  @media (max-width: 600px) {
+    .grid { gap: 22px; }
+    .card { padding: 20px; }
+    .card p { margin-bottom: 18px; }
+    .go { width: 100%; justify-content: center; }
+    .tools input { flex-basis: 100%; }
+  }
+  /* Màn hình hẹp: chồng sách thu nhỏ rồi ẩn để không đè lên chữ */
+  @media (max-width: 860px) { .books { width: 210px; } }
+  @media (max-width: 680px) { .books { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .card, .go { transition: none; } }
+</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Tài liệu cá nhân</h1>
-            <p class="subtitle">Tài liệu cá nhân</p>
-        </header>
+<header>
+  <h1>Tài liệu cá nhân</h1>
+  <p>Các chủ đề tôi đang học và ghi chép.</p>
+  <svg class="books" viewBox="0 0 360 270" aria-hidden="true">
+    <ellipse cx="180" cy="196" rx="172" ry="66" fill="#061226" opacity=".45"/>
+    <polygon points="30,150 180,225 180,259 30,184" fill="#1a3b69"/><polygon points="180,225 330,150 330,184 180,259" fill="#dfe8f4"/><path d="M180 235.2L330 160.2" stroke="#a9bcd6"/><path d="M180 242L330 167" stroke="#a9bcd6"/><path d="M180 248.8L330 173.8" stroke="#a9bcd6"/><polygon points="180,254 330,179 330,184 180,259" fill="#1a3b69"/><polygon points="30,150 180,75 330,150 180,225" fill="#2c5a99"/><path d="M30 150L180 225L330 150" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
+    <polygon points="58,112 190,178 190,208 58,142" fill="#2a5792"/><polygon points="190,178 322,112 322,142 190,208" fill="#dfe8f4"/><path d="M190 187L322 121" stroke="#a9bcd6"/><path d="M190 193L322 127" stroke="#a9bcd6"/><path d="M190 199L322 133" stroke="#a9bcd6"/><polygon points="190,203 322,137 322,142 190,208" fill="#2a5792"/><polygon points="58,112 190,46 322,112 190,178" fill="#4a82c8"/><path d="M58 112L190 178L322 112" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
+    <polygon points="58,78 174,136 174,162 58,104" fill="#4576b4"/><polygon points="174,136 290,78 290,104 174,162" fill="#dfe8f4"/><path d="M174 143.8L290 85.8" stroke="#a9bcd6"/><path d="M174 149L290 91" stroke="#a9bcd6"/><path d="M174 154.2L290 96.2" stroke="#a9bcd6"/><polygon points="174,157 290,99 290,104 174,162" fill="#4576b4"/><polygon points="58,78 174,20 290,78 174,136" fill="#86b4ec"/><path d="M58 78L174 136L290 78" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
+    <polygon points="116,78 174,49 188,56 130,85" fill="#fff" opacity=".9"/>
+  </svg>
+</header>
 
-        <div class="books">
-            <div class="book-card">
-                <h2>Tiếng Trung</h2>
-                <p>Hội thoại song ngữ tiếng Trung.</p>
-                <a href="index-tieng-trung.html" class="btn">Read <i class="fas fa-arrow-right"></i></a>
-            </div>
+<main>
+  <div class="tools" id="tools" hidden>
+    <input id="search" type="search" placeholder="Tìm chủ đề" aria-label="Tìm chủ đề">
+  </div>
+  <ul class="grid" id="grid"></ul>
+  <p class="empty" id="empty" role="status" hidden>Không tìm thấy chủ đề phù hợp.</p>
+  <noscript>Trang này cần bật JavaScript để hiện danh sách chủ đề.</noscript>
+</main>
 
-            <div class="book-card">
-                <h2>Danh ngôn</h2>
-                <p>Danh ngôn & thơ</p>
-                <a href="danh-ngon.html" class="btn">Read <i class="fas fa-arrow-right"></i></a>
-            </div>
-			
-            <div class="book-card">
-                <h2>Tiếng Anh y khoa</h2>
-                <p>Tiếng Anh y khoa</p>
-                <a href="index-en-y.html" class="btn">Read <i class="fas fa-arrow-right"></i></a>
-            </div>
-        </div>
-    </div>
+<script>
+{
+  /* ================= THÊM CHỦ ĐỀ MỚI Ở ĐÂY =================
+     Chép một khối { ... }, sửa nội dung, nhớ dấu phẩy ở cuối.
+       title : tên chủ đề (bắt buộc)
+       desc  : mô tả ngắn
+       href  : đường dẫn tới trang; để trống '' nếu chưa có trang
+               (thẻ sẽ hiện "Đang cập nhật" và không bấm được)
+       group : nhóm, dùng làm nút lọc
+     Ô tìm kiếm và nút lọc tự hiện khi có từ SHOW_TOOLS_FROM chủ đề. */
+  const TOPICS = [
+    {
+      title: 'Tiếng Trung',
+      desc: 'Hội thoại song ngữ tiếng Trung.',
+      href: 'index-tieng-trung.html',
+      group: 'Ngoại ngữ',
+    },
+    {
+      title: 'Danh ngôn',
+      desc: 'Danh ngôn & thơ.',
+      href: 'danh-ngon.html',
+      group: 'Đọc và ngẫm',
+    },
+    {
+      title: 'Tiếng Anh y khoa',
+      desc: 'Tiếng Anh dùng trong y khoa.',
+      href: 'english-huong-protalk.html', // trang index-en-y.html cũ đã bị xóa; điền lại khi có trang mới
+      group: 'Ngoại ngữ',
+    },
+  ];
+  const SHOW_TOOLS_FROM = 7;
+
+  const $ = id => document.getElementById(id);
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  };
+  // Bỏ dấu để gõ "tieng trung" vẫn tìm thấy "Tiếng Trung"
+  const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+
+  const items = TOPICS.map(t => {
+    const card = make(t.href ? 'a' : 'div', t.href ? 'card' : 'card soon');
+    if (t.href) card.href = t.href;
+
+    if (t.group) card.append(make('span', 'group', t.group));
+    card.append(make('h2', '', t.title), make('p', '', t.desc),
+      make('span', 'go', t.href ? 'Mở →' : 'Đang cập nhật'));
+    const li = make('li');
+    li.append(card);
+    $('grid').append(li);
+    return { li, group: t.group, text: plain([t.title, t.desc, t.group].filter(Boolean).join(' ')) };
+  });
+
+  // Thẻ nghiêng nhẹ theo chuột; bỏ qua trên màn hình cảm ứng và khi máy tắt hiệu ứng
+  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    for (const { li } of items) {
+      const card = li.querySelector('a.card');
+      if (!card) continue;
+      li.onpointermove = e => {
+        const r = li.getBoundingClientRect();
+        card.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 10 + 'deg');
+        card.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 10 + 'deg');
+      };
+      li.onpointerleave = () => {
+        card.style.removeProperty('--rx');
+        card.style.removeProperty('--ry');
+      };
+    }
+  }
+
+  if (TOPICS.length >= SHOW_TOOLS_FROM) {
+    let group = '';
+    const apply = () => {
+      const q = plain($('search').value.trim());
+      let shown = 0;
+      for (const it of items) {
+        const ok = (!group || it.group === group) && it.text.includes(q);
+        it.li.hidden = !ok;
+        if (ok) shown++;
+      }
+      $('empty').hidden = shown > 0;
+    };
+    const groups = [...new Set(TOPICS.map(t => t.group).filter(Boolean))];
+    const buttons = groups.length > 1 ? ['', ...groups].map(g => {
+      const b = make('button', '', g || 'Tất cả');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(g === ''));
+      b.onclick = () => {
+        group = g;
+        buttons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        apply();
+      };
+      return b;
+    }) : [];
+    $('tools').append(...buttons);
+    $('search').oninput = apply;
+    $('tools').hidden = false;
+  }
+}
+</script>
 </body>
 </html>
