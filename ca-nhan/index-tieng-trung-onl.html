@@ -2099,6 +2099,7 @@
       const old = ttsAudio;
       ttsAudio = null;
       old.pause();
+      autoPrimeSoon();
     }
     document.querySelectorAll('.speak-btn.speaking').forEach(b => b.classList.remove('speaking'));
   }
@@ -2106,6 +2107,7 @@
   function playTTS(text, lang, btn) {
     if (!text || !lang) return;
     stopTTS();
+    dropPrime();  // phat <audio> lam mat tac dung cua cau bao cam
     const chunks = splitForTTS(text);
     let i = 0;
     function playNext() {
@@ -2351,6 +2353,7 @@
     stopTTS();
     cancelTalk();
     abortMic();
+    dropPrime();
     document.getElementById('fcOverlay').hidden = true;
     document.body.classList.remove('fc-open');
   }
@@ -2507,6 +2510,8 @@
         { duration: 260, easing: 'ease-out' }
       );
     }
+    iosTouched = Date.now();
+    autoPrime();
   }
 
   // Ban sao cua the cu bay ra ngoai, the that hien ngay noi dung moi ben duoi
@@ -3133,13 +3138,18 @@
   // de biet luc nao noi. Khong de am luong bang 0: iPhone hay bo qua cau cam
   // hoan toan. Khi nguoi dung bo ngang, trang chi thoi theo doi ket qua con
   // micro tu tat sau; chi cat han khi dong flashcard hoac qua IOS_MAX_MS.
+  // De bam micro la noi duoc gan nhu ngay, cau bao duoc doc san tu truoc: khi
+  // mo the, nghe loa xong, ghi xong, va doc lai moi PRIME_FRESH_MS khi dang
+  // xem the. Micro KHONG bat trong luc nay.
   // Khong dat navigator.audioSession.type: lam vay micro diec hoan toan.
   // iPadOS tu nhan la may Mac nen phai xem them man hinh cam ung.
   const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const IOS_CUE = { text: 'Mời bạn bắt đầu nói', lang: 'vi-VN', volume: 0.01 };
   const IOS_AFTER_CUE_MS = 400;  // nghi sau cau bao roi moi mo micro
-  const IOS_READY_MS = 500;      // micro vua mo hay mat chu dau: cho them roi moi noi
+  const PRIME_FRESH_MS = 10000;  // cau bao doc lau hon the nay thi doc lai
+  const PRIME_IDLE_MS = 120000;  // bo may khong dung thi thoi doc lai
+  const IOS_READY_MS = 300;      // micro vua mo hay mat chu dau: cho them roi moi noi
   const IOS_MAX_MS = 20000;
   let iosCue = null;     // giu tham chieu de Safari khong bo mat su kien
   let micLive = null;    // lan nghe ma micro chua tat han
@@ -3150,6 +3160,7 @@
     clearTimeout(session.cap);
     micLive = null;
     micWaiters.splice(0).forEach(run => run());
+    autoPrimeSoon();
   }
 
   function abortMic() {
@@ -3209,7 +3220,69 @@
     speak();
   }
 
+  // prime.state: 'idle' (chua doc) | 'running' (dang doc) | 'ready' (doc xong).
+  const prime = { state: 'idle', at: 0, run: 0, timer: 0, waiters: [], tried: false };
+  let iosTouched = 0;  // lan cuoi nguoi dung chuyen the hoac bam micro
+  // Nguoi chua bao gio luyen noi thi khong can doc lai dinh ky.
+  let iosMicUsed = Object.keys(readTalkBest()).length > 0;
+
+  function startPrime() {
+    const run = ++prime.run;
+    prime.state = 'running';
+    prime.tried = true;
+    clearTimeout(prime.timer);
+    silentCue(() => {
+      if (run !== prime.run) return;
+      prime.state = 'ready';
+      prime.at = Date.now();
+      prime.timer = setTimeout(autoPrime, PRIME_FRESH_MS);
+      prime.waiters.splice(0).forEach(go => go());
+    });
+  }
+
+  // Danh dau cau bao da dung hoac khong con tac dung; dang doc do thi dung lai.
+  function dropPrime() {
+    if (!IS_IOS) return;
+    prime.run++;
+    clearTimeout(prime.timer);
+    prime.waiters = [];
+    const reading = prime.state === 'running';
+    prime.state = 'idle';
+    iosCue = null;
+    if (reading && window.speechSynthesis) speechSynthesis.cancel();
+  }
+
+  function primeFresh() {
+    return prime.state === 'ready' && Date.now() - prime.at < PRIME_FRESH_MS;
+  }
+
+  function autoPrime() {
+    if (!IS_IOS || !Recognition || talk || micLive || ttsAudio || document.hidden) return;
+    if (!fcOpen() || document.getElementById('fcStudy').hidden) return;
+    if (prime.state === 'running' || primeFresh()) return;
+    if (prime.tried && (!iosMicUsed || Date.now() - iosTouched > PRIME_IDLE_MS)) return;
+    startPrime();
+  }
+
+  function autoPrimeSoon() {
+    if (IS_IOS) setTimeout(autoPrime, 200);
+  }
+
+  function whenPrimed(go) {
+    if (primeFresh()) { go(); return; }
+    prime.waiters = [go];
+    if (prime.state !== 'running') startPrime();
+  }
+
+  if (IS_IOS) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) dropPrime(); else autoPrimeSoon();
+    });
+  }
+
   function talkCardIOS(side, id, speech) {
+    iosTouched = Date.now();
+    iosMicUsed = true;
     const lang = TALK_LANGS[speech.lang] || speech.lang;
     cancelTalk();
     stopTTS();
@@ -3224,11 +3297,12 @@
     showCue(session, 'wait', 'Đang chuẩn bị micro');
     whenMicFree(() => {
       if (talk !== session) return;
-      silentCue(() => { if (talk === session) listenIOS(session); });
+      whenPrimed(() => { if (talk === session) listenIOS(session); });
     });
   }
 
   function listenIOS(session) {
+    dropPrime();  // moi cau bao chi dung cho 1 lan nghe
     const rec = new Recognition();
     const finishIn = (ms) => {
       clearTimeout(session.timer);
