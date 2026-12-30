@@ -996,6 +996,7 @@
     content: ''; position: absolute; inset: 0; border-radius: 50%;
     border: 4px solid var(--accent); animation: cueWave 1.2s ease-out infinite;
   }
+  .fc-timing { margin: 8px 0 0; font-size: 0.72rem; line-height: 1.5; white-space: pre-wrap; color: var(--muted); }
   .fc-cue-text { font-size: 1.25rem; font-weight: 800; }
   .fc-talk[data-cue="wait"] .fc-cue-text { color: var(--gold); }
   .fc-talk[data-cue="speak"] .fc-cue-text { color: var(--accent); }
@@ -1275,6 +1276,7 @@
       <div class="fc-talk-want" id="fcTalkWant"></div>
       <div class="fc-talk-heard" id="fcTalkHeard"></div>
       <ul id="fcTalkTips"></ul>
+      <pre class="fc-timing" id="fcTiming" hidden></pre>
     </div>
     <!-- Moi ngon ngu 1 cum: nghe mau - ten - noi -->
     <div class="fc-row fc-langs">
@@ -3280,6 +3282,33 @@
     });
   }
 
+  // Do thoi gian: mo trang voi #do o cuoi dia chi. Hien cac lan ghi gan nhat,
+  // tinh bang mili giay ke tu luc bam micro.
+  const TIMING = /[#&?]do(&|$)/.test(location.hash) || /[?&]do(=|&|$)/.test(location.search);
+  const TIMING_VERSION = 'A2';
+  const timings = [];
+
+  function markTime(session, name) {
+    if (!TIMING || !session.times || session.times[name] !== undefined) return;
+    session.times[name] = Math.round(performance.now() - session.tapped);
+    const box = document.getElementById('fcTiming');
+    const ios = (navigator.userAgent.match(/Version\/[\d.]+/) || ['?'])[0];
+    box.hidden = false;
+    box.textContent = 'Bản ' + TIMING_VERSION + ' · ' + ios + '\n' + timings.map((x, i) =>
+      (x.no) + '. sẵn: ' + x.ready + ' | ' +
+      Object.entries(x.times).map(([k, v]) => k + ' ' + v).join(' | ')).join('\n');
+  }
+
+  function startTiming(session) {
+    if (!TIMING) return;
+    session.tapped = performance.now();
+    session.times = {};
+    const ready = primeFresh() ? 'có (' + Math.round((Date.now() - prime.at) / 1000) + 's)'
+      : prime.state === 'running' ? 'đang đọc' : 'không';
+    timings.push({ no: (timings.length ? timings[timings.length - 1].no : 0) + 1, ready, times: session.times });
+    if (timings.length > 6) timings.shift();
+  }
+
   function talkCardIOS(side, id, speech) {
     iosTouched = Date.now();
     iosMicUsed = true;
@@ -3294,6 +3323,7 @@
     }
     const session = { rec: null, lang, side, id, text: '', error: '', timer: 0, cap: 0, cue: '', ready: false };
     talk = session;
+    startTiming(session);
     showCue(session, 'wait', 'Đang chuẩn bị micro');
     whenMicFree(() => {
       if (talk !== session) return;
@@ -3313,14 +3343,21 @@
     rec.interimResults = true;
     rec.continuous = false;
     rec.maxAlternatives = 1;
-    rec.onaudiostart = () => setTimeout(() => {
-      if (micLive !== session) return;
-      session.ready = true;
-      if (talk === session && session.cue === 'wait' && !session.text) showCue(session, 'speak', 'Đang nghe…');
-    }, IOS_READY_MS);
+    rec.onstart = () => markTime(session, 'start');
+    rec.onspeechstart = () => markTime(session, 'nghe tiếng');
+    rec.onaudiostart = () => {
+      markTime(session, 'mic mở');
+      setTimeout(() => {
+        if (micLive !== session) return;
+        session.ready = true;
+        if (talk === session && session.cue === 'wait' && !session.text) showCue(session, 'speak', 'Đang nghe…');
+        markTime(session, 'NÓI NGAY');
+      }, IOS_READY_MS);
+    };
     rec.onresult = (e) => {
       const results = [...e.results];
       session.text = results.map(r => r[0].transcript).join(byChar(session.lang.split('-')[0]) ? '' : ' ').trim();
+      if (session.text) markTime(session, 'chữ đầu');
       if (talk !== session || !session.text) return;
       const final = results.every(r => r.isFinal);
       if (final) showCue(session, 'wait', 'Đang chấm điểm');
@@ -3335,6 +3372,7 @@
       setTimeout(rec.onend || (() => {}), 500);
     };
     rec.onend = () => {
+      markTime(session, 'xong');
       micReleased(session);
       finishTalk(session);
     };
@@ -3343,6 +3381,7 @@
       if (micLive === session) abortMic();
       finishTalk(session);
     }, IOS_MAX_MS);
+    markTime(session, 'gọi mic');
     try {
       rec.start();
     } catch (e) {
