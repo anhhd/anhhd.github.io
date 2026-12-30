@@ -947,6 +947,7 @@
     color: var(--on-no);
     animation: fcRing 1.1s ease-out infinite;
   }
+  .fc-lang button.preparing { background: var(--gold); color: var(--bg); }
   .fc-lang svg {
     width: 20px; height: 20px;
     fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
@@ -975,6 +976,32 @@
   }
   .fc-talk[data-state="fair"] .fc-talk-score { background: var(--gold); color: var(--bg); }
   .fc-talk[data-state="poor"] .fc-talk-score { background: var(--no); color: var(--on-no); }
+  /* iPhone/iPad: bieu tuong lon cho biet luc nao phai cho, luc nao noi. */
+  .fc-cue { display: none; flex-direction: column; align-items: center; gap: 10px; padding: 14px 0 10px; }
+  .fc-talk[data-cue="wait"] .fc-cue, .fc-talk[data-cue="speak"] .fc-cue { display: flex; }
+  .fc-cue-icon {
+    position: relative; display: grid; place-items: center;
+    width: 76px; height: 76px; border-radius: 50%;
+  }
+  .fc-cue svg { display: none; width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .fc-talk[data-cue="wait"] .cue-wait, .fc-talk[data-cue="speak"] .cue-speak { display: block; }
+  .fc-talk[data-cue="wait"] .fc-cue-icon { color: var(--gold); }
+  .fc-talk[data-cue="wait"] .fc-cue-icon::before {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    border: 4px solid color-mix(in srgb, var(--gold) 25%, transparent); border-top-color: var(--gold);
+    animation: cueSpin 0.9s linear infinite;
+  }
+  .fc-talk[data-cue="speak"] .fc-cue-icon { background: var(--accent); color: var(--on-accent); }
+  .fc-talk[data-cue="speak"] .fc-cue-icon::before {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    border: 4px solid var(--accent); animation: cueWave 1.2s ease-out infinite;
+  }
+  .fc-cue-text { font-size: 1.25rem; font-weight: 800; }
+  .fc-talk[data-cue="wait"] .fc-cue-text { color: var(--gold); }
+  .fc-talk[data-cue="speak"] .fc-cue-text { color: var(--accent); }
+  @keyframes cueSpin { to { transform: rotate(360deg); } }
+  @keyframes cueWave { to { transform: scale(1.35); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .fc-cue-icon::before { animation: none !important; } }
   .fc-talk-want { font-size: 1.3rem; line-height: 1.6; margin-top: 6px; }
   .fc-talk-want.long { font-size: 1.02rem; }
   .fc-talk-want:empty, .fc-talk-heard:empty, #fcTalkTips:empty { display: none; }
@@ -1237,6 +1264,13 @@
         <strong id="fcTalkTitle"></strong>
         <small id="fcTalkBest"></small>
         <button onclick="cancelTalk(); renderMics()" title="Đóng" aria-label="Đóng kết quả luyện nói">✕</button>
+      </div>
+      <div class="fc-cue">
+        <div class="fc-cue-icon" aria-hidden="true">
+          <svg class="cue-wait" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3v4l4 5 4-5V3M8 21v-4l4-5 4 5v4"/></svg>
+          <svg class="cue-speak" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg>
+        </div>
+        <div class="fc-cue-text" id="fcCueText"></div>
       </div>
       <div class="fc-talk-want" id="fcTalkWant"></div>
       <div class="fc-talk-heard" id="fcTalkHeard"></div>
@@ -2316,6 +2350,7 @@
   function closeFlashcards() {
     stopTTS();
     cancelTalk();
+    abortMic();
     document.getElementById('fcOverlay').hidden = true;
     document.body.classList.remove('fc-open');
   }
@@ -2685,9 +2720,23 @@
   const FC_SPEAK = { vi: 'fcSpeakVi', zh: 'fcSpeakZh' };
 
   function speakCard(side) {
-    const speech = speechOf(side, fcDeck[fcIndex]);
+    const id = fcDeck[fcIndex];
+    const speech = speechOf(side, id);
+    const play = () => {
+      if (speech) playTTS(speech.text, speech.lang, document.getElementById(FC_SPEAK[side]));
+    };
+    if (IS_IOS && micLive) {
+      // Khong duoc cat ngang micro (xem phan micro iPhone/iPad ben duoi).
+      if (!micLive.text) {
+        showToast('Micro vẫn đang mở. Hãy nói câu đó, hoặc đợi vài giây rồi bấm loa lại.');
+        return;
+      }
+      if (talk) finishTalk(talk);
+      whenMicFree(() => { if (fcOpen() && !talk && fcDeck[fcIndex] === id) play(); });
+      return;
+    }
     if (talk) { cancelTalk(); renderMics(); }  // micro se thu ca tieng loa
-    if (speech) playTTS(speech.text, speech.lang, document.getElementById(FC_SPEAK[side]));
+    play();
   }
 
   // ---------- Luyen noi: so khop va cham diem ----------
@@ -3041,7 +3090,9 @@
       const on = !!talk && talk.side === side;
       const name = side === 'vi' ? 'Tiếng Việt' : langLabelOf(fcDeck[fcIndex]);
       btn.hidden = !Recognition;
-      btn.classList.toggle('listening', on);
+      const waiting = on && talk.cue === 'wait';
+      btn.classList.toggle('listening', on && !waiting);
+      btn.classList.toggle('preparing', waiting);
       btn.setAttribute('aria-pressed', String(on));
       btn.title = on ? 'Dừng nghe' : 'Nói ' + name + ' (phím ' + (side === 'vi' ? 'B' : 'N') + ')';
       btn.setAttribute('aria-label', on ? 'Dừng nghe' : 'Nói ' + name);
@@ -3052,6 +3103,7 @@
     const box = document.getElementById('fcTalk');
     box.hidden = false;
     box.dataset.state = state;
+    box.dataset.cue = '';
     document.getElementById('fcTalkTitle').textContent = title;
     const score = document.getElementById('fcTalkScore');
     score.hidden = badge === undefined;
@@ -3066,7 +3118,7 @@
       const old = talk;
       talk = null;
       clearTimeout(old.timer);
-      try { old.rec.abort(); } catch (e) {}
+      if (!IS_IOS) { try { old.rec.abort(); } catch (e) {} }
     }
     document.getElementById('fcTalk').hidden = true;
   }
@@ -3074,130 +3126,163 @@
   // ---------- Micro tren iPhone/iPad ----------
   // Tu iOS 27, tu lan nghe thu 2 micro co the bat ma khong nhan duoc tieng
   // (https://bugs.webkit.org/show_bug.cgi?id=321436), o moi trinh duyet tren
-  // iPhone. Chua co cach nao chac chan; day la cach giam loi ma khong bat
-  // nguoi dung cho:
-  //   1. Ngay khi bam, cho may doc 1 tieng cam (am luong 0) de danh thuc am thanh.
-  //   2. Nghe xong thi dong micro ngay, khong de Safari tu dong.
-  //   3. Micro bat ma khong nghe gi thi tu mo lai, toi da IOS_RETRIES lan.
+  // iPhone. Cach tranh trong bao cao do can du ca 2 dieu kien:
+  //   1. Cho may doc xong 1 cau ngay truoc moi lan nghe.
+  //   2. De lan nghe tu ket thuc, khong goi stop() / abort().
+  // Cau bao doc o am luong gan 0 (khong nghe thay), nguoi dung nhin bieu tuong
+  // de biet luc nao noi. Khong de am luong bang 0: iPhone hay bo qua cau cam
+  // hoan toan. Khi nguoi dung bo ngang, trang chi thoi theo doi ket qua con
+  // micro tu tat sau; chi cat han khi dong flashcard hoac qua IOS_MAX_MS.
   // Khong dat navigator.audioSession.type: lam vay micro diec hoan toan.
   // iPadOS tu nhan la may Mac nen phai xem them man hinh cam ung.
   const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const IOS_OPEN_MS = 20000;    // cho mo micro (gom ca luc hoi quyen)
-  const IOS_DEAF_MS = 5000;     // micro da mo ma khong nghe thay gi
-  const IOS_SILENCE_MS = 2000;  // ngung noi bao lau thi cham diem
-  const IOS_RETRIES = 2;
-  let iosCue = null;                    // giu tham chieu de Safari khong bo mat su kien
-  let iosMicEnded = Promise.resolve();  // xong khi micro lan truoc da dong
+  const IOS_CUE = { text: 'Mời bạn bắt đầu nói', lang: 'vi-VN', volume: 0.01 };
+  const IOS_AFTER_CUE_MS = 400;  // nghi sau cau bao roi moi mo micro
+  const IOS_READY_MS = 500;      // micro vua mo hay mat chu dau: cho them roi moi noi
+  const IOS_MAX_MS = 20000;
+  let iosCue = null;     // giu tham chieu de Safari khong bo mat su kien
+  let micLive = null;    // lan nghe ma micro chua tat han
+  let micWaiters = [];   // viec cho micro tat xong moi lam
 
-  function silentCue() {
-    return new Promise(resolve => {
-      const synth = window.speechSynthesis;
-      if (!synth) { resolve(); return; }
-      let finished = false;
-      let left = 2;  // iPhone doi khi bo qua tieng dau: doc lai 1 lan
-      const finish = () => { finished = true; resolve(); };
-      const speak = () => {
-        let started = false;
-        left--;
-        iosCue = new SpeechSynthesisUtterance('ok');
-        iosCue.lang = 'en-US';
-        iosCue.volume = 0;
-        iosCue.onstart = () => { started = true; setTimeout(finish, 150); };
-        iosCue.onend = iosCue.onerror = () => {
-          if (finished) return;
-          if (started || !left) finish(); else speak();
-        };
-        synth.speak(iosCue);
+  function micReleased(session) {
+    if (micLive !== session) return;
+    clearTimeout(session.cap);
+    micLive = null;
+    micWaiters.splice(0).forEach(run => run());
+  }
+
+  function abortMic() {
+    const session = micLive;
+    if (!session) return;
+    session.rec.onend = null;
+    try { session.rec.abort(); } catch (e) {}
+    micReleased(session);
+  }
+
+  function whenMicFree(run) {
+    if (!micLive) { run(); return; }
+    const session = micLive;
+    micWaiters.push(run);
+    setTimeout(() => { if (micLive === session) abortMic(); }, 4000);
+  }
+
+  // cue: 'wait' (dong ho cat, chua duoc noi) | 'speak' (micro, noi ngay).
+  function showCue(session, cue, title) {
+    session.cue = cue;
+    showTalk('listening', title);
+    document.getElementById('fcTalk').dataset.cue = cue;
+    document.getElementById('fcCueText').textContent = cue === 'speak' ? 'NÓI NGAY' : 'CHỜ CHÚT…';
+    document.getElementById('fcTalkHeard').textContent = session.text;
+    renderMics();
+    document.getElementById('fcTalk').scrollIntoView({ block: 'nearest' });
+  }
+
+  // Doc cau bao khong nghe thay, xong thi goi done() dung 1 lan.
+  function silentCue(done) {
+    const synth = window.speechSynthesis;
+    if (!synth) { done(); return; }
+    let finished = false;
+    let left = 2;  // iPhone doi khi bo qua cau dau: doc lai 1 lan
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      setTimeout(done, IOS_AFTER_CUE_MS);
+    };
+    const timer = setTimeout(finish, 5000);
+    const speak = () => {
+      let started = false;
+      left--;
+      const cue = new SpeechSynthesisUtterance(IOS_CUE.text);
+      cue.lang = IOS_CUE.lang;
+      cue.volume = IOS_CUE.volume;
+      cue.onstart = () => { started = true; };
+      cue.onend = cue.onerror = () => {
+        if (finished || iosCue !== cue) return;
+        if (started || !left) finish(); else speak();
       };
-      if (synth.speaking || synth.pending) synth.cancel();
-      speak();
-      setTimeout(finish, 1000);
-    });
+      iosCue = cue;
+      synth.speak(cue);
+    };
+    if (synth.speaking || synth.pending) synth.cancel();
+    speak();
   }
 
-  function listenIOS(session, tries) {
-    const micFree = Promise.race([iosMicEnded, new Promise(r => setTimeout(r, 1000))]);
-    Promise.all([silentCue(), micFree]).then(() => {
-      if (talk === session) startIOS(session, tries);
-    });
-  }
-
-  function startIOS(session, tries) {
-    const rec = new Recognition();
-    let closed = false;
-    let markEnded;
-    iosMicEnded = new Promise(r => { markEnded = r; });
-    const done = () => {
-      if (closed) return;
-      closed = true;
-      clearTimeout(cap);
-      try { rec.abort(); } catch (e) {}
+  function talkCardIOS(side, id, speech) {
+    const lang = TALK_LANGS[speech.lang] || speech.lang;
+    cancelTalk();
+    stopTTS();
+    // Micro cua lan truoc con mo va chua nghe gi: dung tiep luon.
+    if (micLive && micLive.ready && micLive.lang === lang && !micLive.text && !micLive.error) {
+      talk = Object.assign(micLive, { side, id });
+      showCue(talk, 'speak', 'Đang nghe…');
+      return;
+    }
+    const session = { rec: null, lang, side, id, text: '', error: '', timer: 0, cap: 0, cue: '', ready: false };
+    talk = session;
+    showCue(session, 'wait', 'Đang chuẩn bị micro');
+    whenMicFree(() => {
       if (talk !== session) return;
+      silentCue(() => { if (talk === session) listenIOS(session); });
+    });
+  }
+
+  function listenIOS(session) {
+    const rec = new Recognition();
+    const finishIn = (ms) => {
       clearTimeout(session.timer);
-      const heardNothing = !session.text && ['', 'no-speech', 'aborted'].includes(session.error);
-      if (heardNothing && tries < IOS_RETRIES) {
-        session.error = '';
-        showTalk('listening', 'Chưa nghe thấy, đang mở lại micro…');
-        listenIOS(session, tries + 1);
-      } else {
-        finishTalk(session);
-      }
+      session.timer = setTimeout(() => finishTalk(session), ms);
     };
-    const doneIn = (ms) => {
-      if (closed || talk !== session) return;
-      clearTimeout(session.timer);
-      session.timer = setTimeout(done, ms);
-    };
-    let cap = 0;
     session.rec = rec;
     rec.lang = session.lang;
     rec.interimResults = true;
     rec.continuous = false;
     rec.maxAlternatives = 1;
-    // Chi moi noi khi micro that su da mo, neu khong se mat chu dau cau.
-    rec.onaudiostart = () => {
-      if (closed || talk !== session) return;
-      showTalk('listening', tries ? 'Chưa nghe thấy, mời bạn nói lại…' : 'Đang nghe, mời bạn nói…');
-      cap = setTimeout(done, TALK_MAX_MS);
-      doneIn(IOS_DEAF_MS);
-    };
-    rec.onspeechstart = () => doneIn(IOS_DEAF_MS);
+    rec.onaudiostart = () => setTimeout(() => {
+      if (micLive !== session) return;
+      session.ready = true;
+      if (talk === session && session.cue === 'wait' && !session.text) showCue(session, 'speak', 'Đang nghe…');
+    }, IOS_READY_MS);
     rec.onresult = (e) => {
-      if (closed || talk !== session) return;
       const results = [...e.results];
       session.text = results.map(r => r[0].transcript).join(byChar(session.lang.split('-')[0]) ? '' : ' ').trim();
+      if (talk !== session || !session.text) return;
+      const final = results.every(r => r.isFinal);
+      if (final) showCue(session, 'wait', 'Đang chấm điểm');
+      else if (session.cue !== 'speak') showCue(session, 'speak', 'Đang nghe…');
       document.getElementById('fcTalkHeard').textContent = session.text;
-      if (session.text) doneIn(results.every(r => r.isFinal) ? 0 : IOS_SILENCE_MS);
+      // Thuong thi onend den truoc; day chi la phong khi Safari khong bao.
+      finishIn(final ? 1000 : 3000);
     };
     // Khi bi tu choi quyen, Safari chi bao loi ma khong bao ket thuc.
     rec.onerror = (e) => {
-      if (closed) return;
       session.error = e.error || 'unknown';
-      markEnded();
-      done();
+      setTimeout(rec.onend || (() => {}), 500);
     };
-    rec.onend = () => { markEnded(); done(); };
-    doneIn(IOS_OPEN_MS);
+    rec.onend = () => {
+      micReleased(session);
+      finishTalk(session);
+    };
+    micLive = session;
+    session.cap = setTimeout(() => {
+      if (micLive === session) abortMic();
+      finishTalk(session);
+    }, IOS_MAX_MS);
     try {
       rec.start();
     } catch (e) {
       session.error = 'unknown';
-      markEnded();
-      done();
+      rec.onend();
     }
   }
 
   function stopListening(session) {
     if (IS_IOS) {
       // Bam lai nut micro: cham ngay phan da nghe, chua nghe gi thi huy.
-      if (session.text) {
-        try { session.rec.abort(); } catch (e) {}
-        finishTalk(session);
-      } else {
-        cancelTalk();
-        renderMics();
-      }
+      if (session.text) { finishTalk(session); return; }
+      cancelTalk();
+      renderMics();
       return;
     }
     try { session.rec.stop(); } catch (e) {}
@@ -3216,15 +3301,9 @@
     const id = fcDeck[fcIndex];
     const speech = speechOf(side, id);
     if (!speech) return;
+    if (IS_IOS) { talkCardIOS(side, id, speech); return; }
     cancelTalk();
     stopTTS();  // de micro khong thu lai tieng loa
-    if (IS_IOS) {
-      talk = { rec: null, lang: TALK_LANGS[speech.lang] || speech.lang, side, id, text: '', error: '', timer: 0 };
-      showTalk('listening', 'Đang bật micro…');
-      renderMics();
-      listenIOS(talk, 0);
-      return;
-    }
     const rec = new Recognition();
     const session = { rec, side, id, text: '', error: '', timer: 0 };
     rec.lang = TALK_LANGS[speech.lang] || speech.lang;
@@ -3266,7 +3345,7 @@
     if (code === 'audio-capture') return 'Không tìm thấy micro. Hãy kiểm tra micro đã được cắm và bật.';
     if (code === 'language-not-supported') return 'Trình duyệt này không nhận dạng được ngôn ngữ của câu. Hãy thử bằng Chrome.';
     if (IS_IOS && (!code || code === 'no-speech' || code === 'aborted')) {
-      return 'Chưa nghe thấy gì. Nếu bạn đã nói to mà vẫn không được thì đây là lỗi micro của iOS 27: đợi khoảng 1 phút, hoặc tắt hẳn trình duyệt rồi mở lại.';
+      return 'Chưa nghe thấy gì. Hãy nói khi thấy biểu tượng micro “NÓI NGAY”. Nếu đã nói to mà vẫn không được, đợi khoảng 1 phút, hoặc tắt hẳn trình duyệt rồi mở lại (lỗi của iOS 27).';
     }
     if (!code || code === 'no-speech' || code === 'aborted') return 'Chưa nghe thấy gì. Bấm nút micro rồi nói to, rõ hơn nhé.';
     return 'Không dùng được nhận dạng giọng nói. Hãy thử lại, hoặc mở trang bằng Chrome.';
